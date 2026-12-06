@@ -54,6 +54,8 @@ In Authentication → URL Configuration, set **Site URL** to your production URL
 
 The catalog (9 event types, 61 services with PKR prices) and four vendors marked **(Demo)** are seed data in `0004_storage_seed.sql`. Admins can edit or hide everything from the Catalog and Vendors screens.
 
+For dashboard demos, `supabase/seed/demo_analytics.sql` adds about 12 months of backdated orders (codes `DEMO-0001`…, `is_demo = true`, demo customers who cannot sign in, payments with `DEMO-` references). Run it in the Supabase SQL editor; it is safe to re-run. `supabase/seed/demo_cleanup.sql` removes all of it.
+
 ## Tests
 
 `npm run test:e2e` runs the whole workflow against the configured Supabase project with test accounts listed in `test-accounts.local` (gitignored). It also checks that customers and vendors cannot change statuses, prices or roles, or see data that is not theirs.
