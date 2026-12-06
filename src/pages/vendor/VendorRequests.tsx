@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { fmtDate, type Tone } from '@/lib/utils'
 import type { Assignment, EventRow } from '@/lib/types'
 import { Badge, Card, EmptyState, ListSkeleton, PageHeader, Tabs } from '@/components/ui/misc'
+import { t } from '@/lib/i18n'
 
 export type VendorAssignment = Assignment & { events: EventRow | null }
 
@@ -41,7 +42,7 @@ export function AssignmentRow({ a }: { a: VendorAssignment }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{e.title}</p>
-        <p className="text-xs text-muted">{e.order_code} · {e.event_categories?.name} · {e.city} · {e.guest_count} guests</p>
+        <p className="text-xs text-muted">{e.order_code} · {e.event_categories?.name && t(e.event_categories.name)} · {e.city} · {t('{n} guests', { n: e.guest_count })}</p>
       </div>
       <Badge tone={tone}>{label}</Badge>
       <ChevronRight className="size-4 text-muted" />
@@ -59,12 +60,12 @@ export default function VendorRequests() {
   }
   return (
     <div>
-      <PageHeader title="Event requests" subtitle="Requests the INTEZAAM team has shared with you" />
+      <PageHeader title={t('Event requests')} subtitle={t('Requests the INTEZAAM team has shared with you')} />
       <Tabs className="mb-4 w-fit" value={tab} onChange={setTab} tabs={[
         { value: 'open', label: 'Open', count: groups.open.length }, { value: 'booked', label: 'Booked', count: groups.booked.length }, { value: 'closed', label: 'Closed' },
       ]} />
       <Card>
-        {isLoading ? <ListSkeleton /> : groups[tab].length === 0 ? <EmptyState icon={<Inbox />} title="Nothing here yet" text="You’ll be notified as soon as a new event request is shared with you." /> : (
+        {isLoading ? <ListSkeleton /> : groups[tab].length === 0 ? <EmptyState icon={<Inbox />} title={t('Nothing here yet')} text={t('You’ll be notified as soon as a new event request is shared with you.')} /> : (
           <div className="divide-y divide-line">{groups[tab].map((a) => <AssignmentRow key={a.id} a={a} />)}</div>
         )}
       </Card>

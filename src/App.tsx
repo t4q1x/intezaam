@@ -7,6 +7,7 @@ import { PageLoader } from '@/components/ui/misc'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import Landing from '@/pages/Landing'
 import { Login, Register, ForgotPassword, ResetPassword } from '@/pages/auth/AuthPages'
+import { t } from '@/lib/i18n'
 
 const CustomerHome = lazy(() => import('@/pages/customer/CustomerHome'))
 const Explore = lazy(() => import('@/pages/customer/Explore'))
@@ -58,7 +59,7 @@ function HomeRedirect() {
 
 export default function App() {
   if (!supabaseConfigured) {
-    return <div className="p-10 text-center text-sm">Missing VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY environment variables.</div>
+    return <div className="p-10 text-center text-sm">{t('Missing VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY environment variables.')}</div>
   }
   return (
     <Suspense fallback={<PageLoader />}>

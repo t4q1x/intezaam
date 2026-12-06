@@ -8,6 +8,7 @@ export type PaymentMethod = 'cash' | 'bank_transfer' | 'jazzcash' | 'easypaisa' 
 
 export interface Profile {
   id: string; full_name: string; email: string | null; phone: string | null; city: string | null; avatar_url: string | null; created_at: string
+  pref_theme?: 'light' | 'dark' | null; pref_lang?: 'en' | 'ur' | null
 }
 export interface Vendor {
   id: string; user_id: string | null; business_name: string; description: string | null; city: string; phone: string | null

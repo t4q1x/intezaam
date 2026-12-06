@@ -9,6 +9,7 @@ import type { EventRow } from '@/lib/types'
 import { PaymentBadge, StatusBadge } from '@/components/brand'
 import { Button } from '@/components/ui/button'
 import { Card, EmptyState, ListSkeleton, PageHeader, Tabs } from '@/components/ui/misc'
+import { t } from '@/lib/i18n'
 
 export function useMyEvents() {
   const { user } = useAuth()
@@ -37,7 +38,7 @@ export default function Orders() {
 
   return (
     <div>
-      <PageHeader title="My bookings" subtitle="Track requests, quotations, payments and confirmed events" action={<Button asChild><Link to="/app/plan">Plan new event</Link></Button>} />
+      <PageHeader title={t('My bookings')} subtitle={t('Track requests, quotations, payments and confirmed events')} action={<Button asChild><Link to="/app/plan">{t('Plan new event')}</Link></Button>} />
       <Tabs className="mb-4 w-fit" value={tab} onChange={setTab} tabs={[
         { value: 'all', label: 'All', count: data.length },
         { value: 'active', label: 'Active requests', count: data.filter((e) => ACTIVE.includes(e.status)).length },
@@ -46,7 +47,7 @@ export default function Orders() {
       ]} />
       <Card>
         {isLoading ? <ListSkeleton /> : filtered.length === 0 ? (
-          <EmptyState icon={<ClipboardList />} title="Nothing here yet" text="When you submit an event request it will appear here." action={<Button asChild variant="outline"><Link to="/app/plan">Plan an event</Link></Button>} />
+          <EmptyState icon={<ClipboardList />} title={t('Nothing here yet')} text={t('When you submit an event request it will appear here.')} action={<Button asChild variant="outline"><Link to="/app/plan">{t('Plan an event')}</Link></Button>} />
         ) : (
           <div className="divide-y divide-line">{filtered.map((e) => <OrderRow key={e.id} e={e} />)}</div>
         )}
@@ -78,7 +79,7 @@ export function OrderRow({ e, to }: { e: EventRow; to?: string }) {
         <StatusBadge status={e.status} />
         {e.final_amount ? <PaymentBadge status={e.payment_status} /> : null}
       </div>
-      <div className="w-28 text-right">
+      <div className="w-28 text-end">
         <p className="text-sm font-semibold">{formatPKR(e.final_amount ?? e.estimated_total)}</p>
         <p className="text-[11px] text-muted">{e.final_amount ? 'confirmed' : 'estimate'}</p>
       </div>

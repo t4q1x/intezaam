@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { Field, Input, Select, Textarea } from '@/components/ui/form'
 import { Badge, Card, EmptyState, Img, ListSkeleton, PageHeader, Table, Tabs, Td, Th } from '@/components/ui/misc'
+import { t } from '@/lib/i18n'
 
 const UNITS = Object.keys(unitLabel) as PricingUnit[]
 
@@ -22,7 +23,7 @@ export default function Catalog() {
   const [tab, setTab] = useState<'services' | 'events'>('services')
   return (
     <div>
-      <PageHeader title="Catalog & pricing" subtitle="Every price customers see comes from here. Changes apply to new orders only — submitted orders keep their price snapshot." />
+      <PageHeader title={t('Catalog & pricing')} subtitle={t('Every price customers see comes from here. Changes apply to new orders only — submitted orders keep their price snapshot.')} />
       <Tabs className="mb-4 w-fit" value={tab} onChange={setTab} tabs={[{ value: 'services', label: 'Services' }, { value: 'events', label: 'Event types' }]} />
       {tab === 'services' ? <ServicesTab /> : <EventTypesTab />}
     </div>
@@ -48,36 +49,36 @@ function ServicesTab() {
   return (
     <Card>
       <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row">
-        <div className="relative flex-1"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services…" className="pl-9" /></div>
-        <Select value={cat} onChange={(e) => setCat(e.target.value)} className="sm:w-52"><option value="all">All categories</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
-        <Button onClick={() => setEditing({ category_id: cat !== 'all' ? cat : cats[0]?.id, pricing_unit: 'per_item', is_available: true, meal_types: [] })}><Plus />Add service</Button>
+        <div className="relative flex-1"><Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search services…')} className="ps-9" /></div>
+        <Select value={cat} onChange={(e) => setCat(e.target.value)} className="sm:w-52"><option value="all">{t('All categories')}</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
+        <Button onClick={() => setEditing({ category_id: cat !== 'all' ? cat : cats[0]?.id, pricing_unit: 'per_item', is_available: true, meal_types: [] })}><Plus />{t('Add service')}</Button>
       </div>
-      {isLoading ? <ListSkeleton /> : rows.length === 0 ? <EmptyState title="No services" /> : (
+      {isLoading ? <ListSkeleton /> : rows.length === 0 ? <EmptyState title={t('No services')} /> : (
         <Table>
-          <thead><tr><Th /><Th>Service</Th><Th>Category</Th><Th className="text-right">Price</Th><Th>Unit</Th><Th>Status</Th><Th /></tr></thead>
+          <thead><tr><Th /><Th>{t('Service')}</Th><Th>{t('Category')}</Th><Th className="text-end">{t('Price')}</Th><Th>{t('Unit')}</Th><Th>{t('Status')}</Th><Th /></tr></thead>
           <tbody>{rows.map((s) => (
             <tr key={s.id}>
               <Td className="w-14"><Img src={s.image_url} alt={s.name} className="size-10 rounded-md" /></Td>
               <Td><p className="font-medium">{s.name}</p>{s.subcategory && <p className="text-xs text-muted">{DISH_GROUPS[s.subcategory] ?? s.subcategory}</p>}</Td>
               <Td>{cats.find((c) => c.id === s.category_id)?.name}</Td>
-              <Td className="text-right font-medium">{formatPKR(s.unit_price)}</Td>
+              <Td className="text-end font-medium">{formatPKR(s.unit_price)}</Td>
               <Td className="text-xs text-muted">{unitLabel[s.pricing_unit]}</Td>
-              <Td><button onClick={() => toggle(s)}><Badge tone={s.is_available ? 'success' : 'neutral'}>{s.is_available ? 'Available' : 'Hidden'}</Badge></button></Td>
-              <Td className="whitespace-nowrap text-right">
-                <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => setEditing(s)}><Pencil /></Button>
-                <Button size="icon" variant="ghost" aria-label="Delete" className="text-danger" onClick={() => setDeleting(s)}><Trash2 /></Button>
+              <Td><button onClick={() => toggle(s)}><Badge tone={s.is_available ? 'success' : 'neutral'}>{s.is_available ? t('Available') : t('Hidden')}</Badge></button></Td>
+              <Td className="whitespace-nowrap text-end">
+                <Button size="icon" variant="ghost" aria-label={t('Edit')} onClick={() => setEditing(s)}><Pencil /></Button>
+                <Button size="icon" variant="ghost" aria-label={t('Delete')} className="text-danger" onClick={() => setDeleting(s)}><Trash2 /></Button>
               </Td>
             </tr>
           ))}</tbody>
         </Table>
       )}
       {editing && <ServiceDialog service={editing} onClose={() => setEditing(null)} onDone={refresh} />}
-      <ConfirmDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)} title="Delete service?" tone="danger" confirmLabel="Delete"
+      <ConfirmDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)} title={t('Delete service?')} tone="danger" confirmLabel="Delete"
         description={<>“{deleting?.name}” will be removed from the catalog. Existing orders keep their own copy of the name and price. If you might offer it again, hide it instead.</>}
         onConfirm={async () => {
           const { error } = await supabase.from('services').delete().eq('id', deleting!.id)
           if (error) { toast.error(error.message.includes('foreign key') ? 'This service is used by orders — hide it instead.' : error.message); return }
-          toast.success('Service deleted'); refresh()
+          toast.success(t('Service deleted')); refresh()
         }} />
     </Card>
   )
@@ -94,9 +95,9 @@ function ServiceDialog({ service, onClose, onDone }: { service: Partial<Service>
   const isCatering = cats.find((c) => c.id === f.category_id)?.slug === 'catering'
   async function save() {
     const price = Number(f.unit_price)
-    if (f.name.trim().length < 2) return toast.error('Name is required')
-    if (!f.category_id) return toast.error('Choose a category')
-    if (!Number.isFinite(price) || price < 0) return toast.error('Enter a valid price')
+    if (f.name.trim().length < 2) return toast.error(t('Name is required'))
+    if (!f.category_id) return toast.error(t('Choose a category'))
+    if (!Number.isFinite(price) || price < 0) return toast.error(t('Enter a valid price'))
     setBusy(true)
     const payload = {
       name: f.name.trim(), description: f.description || null, category_id: f.category_id, unit_price: price, pricing_unit: f.pricing_unit,
@@ -106,21 +107,21 @@ function ServiceDialog({ service, onClose, onDone }: { service: Partial<Service>
     const { error } = service.id ? await supabase.from('services').update(payload).eq('id', service.id) : await supabase.from('services').insert(payload)
     setBusy(false)
     if (error) return toast.error(error.message)
-    toast.success('Saved'); onClose(); onDone()
+    toast.success(t('Saved')); onClose(); onDone()
   }
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()} title={service.id ? 'Edit service' : 'Add service'} size="lg"
-      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save} loading={busy}>Save</Button></>}>
+    <Dialog open onOpenChange={(o) => !o && onClose()} title={service.id ? t('Edit service') : t('Add service')} size="lg"
+      footer={<><Button variant="outline" onClick={onClose}>{t('Cancel')}</Button><Button onClick={save} loading={busy}>{t('Save')}</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name" className="sm:col-span-2"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-        <Field label="Category"><Select value={f.category_id} onChange={(e) => setF({ ...f, category_id: e.target.value })}><option value="">Choose…</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
-        <Field label="Sub-group" hint="Optional, e.g. pakistani, desserts"><Input value={f.subcategory} onChange={(e) => setF({ ...f, subcategory: e.target.value })} /></Field>
-        <Field label="Price (PKR)"><Input type="number" min={0} value={f.unit_price} onChange={(e) => setF({ ...f, unit_price: e.target.value })} /></Field>
-        <Field label="Pricing unit"><Select value={f.pricing_unit} onChange={(e) => setF({ ...f, pricing_unit: e.target.value as PricingUnit })}>{UNITS.map((u) => <option key={u} value={u}>{unitLabel[u]}</option>)}</Select></Field>
-        <Field label="Description" className="sm:col-span-2"><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
+        <Field label={t('Name')} className="sm:col-span-2"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
+        <Field label={t('Category')}><Select value={f.category_id} onChange={(e) => setF({ ...f, category_id: e.target.value })}><option value="">{t('Choose…')}</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
+        <Field label={t('Sub-group')} hint={t('Optional, e.g. pakistani, desserts')}><Input value={f.subcategory} onChange={(e) => setF({ ...f, subcategory: e.target.value })} /></Field>
+        <Field label={t('Price (PKR)')}><Input type="number" min={0} value={f.unit_price} onChange={(e) => setF({ ...f, unit_price: e.target.value })} /></Field>
+        <Field label={t('Pricing unit')}><Select value={f.pricing_unit} onChange={(e) => setF({ ...f, pricing_unit: e.target.value as PricingUnit })}>{UNITS.map((u) => <option key={u} value={u}>{unitLabel[u]}</option>)}</Select></Field>
+        <Field label={t('Description')} className="sm:col-span-2"><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
         {isCatering && (
           <div className="sm:col-span-2">
-            <p className="mb-2 text-[13px] font-medium text-ink-soft">Served for meal types</p>
+            <p className="mb-2 text-[13px] font-medium text-ink-soft">{t('Served for meal types')}</p>
             <div className="flex flex-wrap gap-2">{MEAL_TYPES.map((m) => (
               <button key={m.slug} type="button" onClick={() => setF({ ...f, meal_types: f.meal_types.includes(m.slug) ? f.meal_types.filter((x) => x !== m.slug) : [...f.meal_types, m.slug] })}
                 className={`rounded-full border px-3 py-1 text-xs ${f.meal_types.includes(m.slug) ? 'border-gold bg-gold-light/40 text-gold-dark' : 'border-line text-ink-soft'}`}>{m.label}</button>
@@ -128,8 +129,8 @@ function ServiceDialog({ service, onClose, onDone }: { service: Partial<Service>
           </div>
         )}
         <ImageField value={f.image_url} onChange={(image_url) => setF({ ...f, image_url })} folder="services" />
-        <Field label="Sort order"><Input type="number" value={f.sort_order} onChange={(e) => setF({ ...f, sort_order: e.target.value })} /></Field>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_available} onChange={(e) => setF({ ...f, is_available: e.target.checked })} className="accent-gold" />Available to customers</label>
+        <Field label={t('Sort order')}><Input type="number" value={f.sort_order} onChange={(e) => setF({ ...f, sort_order: e.target.value })} /></Field>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_available} onChange={(e) => setF({ ...f, is_available: e.target.checked })} className="accent-gold" />{t('Available to customers')}</label>
       </div>
     </Dialog>
   )
@@ -139,13 +140,13 @@ function ImageField({ value, onChange, folder }: { value: string; onChange: (v: 
   const [busy, setBusy] = useState(false)
   return (
     <div className="sm:col-span-2">
-      <p className="mb-1.5 text-[13px] font-medium text-ink-soft">Image</p>
+      <p className="mb-1.5 text-[13px] font-medium text-ink-soft">{t('Image')}</p>
       <div className="flex items-center gap-3">
         <Img src={value} alt="" className="size-16 shrink-0 rounded-lg" />
         <div className="flex-1 space-y-2">
-          <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Image URL, or upload →" />
+          <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={t('Image URL, or upload →')} />
           <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-gold-dark hover:underline">
-            <ImagePlus className="size-3.5" />{busy ? 'Uploading…' : 'Upload image (max 5 MB)'}
+            <ImagePlus className="size-3.5" />{busy ? t('Uploading…') : t('Upload image (max 5 MB)')}
             <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={async (e) => {
               const file = e.target.files?.[0]; if (!file) return
               setBusy(true)
@@ -165,18 +166,18 @@ function EventTypesTab() {
   const refresh = () => qc.invalidateQueries({ queryKey: ['event_categories'] })
   return (
     <Card>
-      <div className="flex justify-end border-b border-line p-4"><Button onClick={() => setEditing({ is_active: true, sort_order: 100 })}><Plus />Add event type</Button></div>
+      <div className="flex justify-end border-b border-line p-4"><Button onClick={() => setEditing({ is_active: true, sort_order: 100 })}><Plus />{t('Add event type')}</Button></div>
       {isLoading ? <ListSkeleton /> : (
         <Table>
-          <thead><tr><Th /><Th>Event type</Th><Th>Urdu</Th><Th className="text-right">Starting from</Th><Th>Status</Th><Th /></tr></thead>
+          <thead><tr><Th /><Th>{t('Event type')}</Th><Th>{t('Urdu')}</Th><Th className="text-end">{t('Starting from')}</Th><Th>{t('Status')}</Th><Th /></tr></thead>
           <tbody>{data.map((c) => (
             <tr key={c.id}>
               <Td className="w-14"><Img src={c.image_url} alt={c.name} className="size-10 rounded-md" /></Td>
               <Td><p className="font-medium">{c.name}</p><p className="max-w-xs truncate text-xs text-muted">{c.description}</p></Td>
               <Td className="urdu text-base">{c.urdu_name}</Td>
-              <Td className="text-right">{c.starting_price ? formatPKR(c.starting_price) : '—'}</Td>
-              <Td><Badge tone={c.is_active ? 'success' : 'neutral'}>{c.is_active ? 'Active' : 'Hidden'}</Badge></Td>
-              <Td className="text-right"><Button size="icon" variant="ghost" aria-label="Edit" onClick={() => setEditing(c)}><Pencil /></Button></Td>
+              <Td className="text-end">{c.starting_price ? formatPKR(c.starting_price) : '—'}</Td>
+              <Td><Badge tone={c.is_active ? 'success' : 'neutral'}>{c.is_active ? t('Active') : t('Hidden')}</Badge></Td>
+              <Td className="text-end"><Button size="icon" variant="ghost" aria-label={t('Edit')} onClick={() => setEditing(c)}><Pencil /></Button></Td>
             </tr>
           ))}</tbody>
         </Table>
@@ -193,7 +194,7 @@ function EventTypeDialog({ cat, onClose, onDone }: { cat: Partial<EventCategory>
   })
   const [busy, setBusy] = useState(false)
   async function save() {
-    if (f.name.trim().length < 2) return toast.error('Name is required')
+    if (f.name.trim().length < 2) return toast.error(t('Name is required'))
     const slug = (f.slug || f.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
     setBusy(true)
     const payload = {
@@ -203,20 +204,20 @@ function EventTypeDialog({ cat, onClose, onDone }: { cat: Partial<EventCategory>
     const { error } = cat.id ? await supabase.from('event_categories').update(payload).eq('id', cat.id) : await supabase.from('event_categories').insert(payload)
     setBusy(false)
     if (error) return toast.error(error.message)
-    toast.success('Saved'); onClose(); onDone()
+    toast.success(t('Saved')); onClose(); onDone()
   }
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()} title={cat.id ? 'Edit event type' : 'Add event type'} size="lg"
-      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save} loading={busy}>Save</Button></>}>
+    <Dialog open onOpenChange={(o) => !o && onClose()} title={cat.id ? t('Edit event type') : t('Add event type')} size="lg"
+      footer={<><Button variant="outline" onClick={onClose}>{t('Cancel')}</Button><Button onClick={save} loading={busy}>{t('Save')}</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-        <Field label="Urdu name"><Input dir="rtl" className="urdu" value={f.urdu_name} onChange={(e) => setF({ ...f, urdu_name: e.target.value })} /></Field>
-        <Field label="URL slug" hint="Generated from the name if empty"><Input value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} /></Field>
-        <Field label="Starting price (PKR)" hint="Shown on the landing page"><Input type="number" min={0} value={f.starting_price} onChange={(e) => setF({ ...f, starting_price: e.target.value })} /></Field>
-        <Field label="Description" className="sm:col-span-2"><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
+        <Field label={t('Name')}><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
+        <Field label={t('Urdu name')}><Input dir="rtl" className="urdu" value={f.urdu_name} onChange={(e) => setF({ ...f, urdu_name: e.target.value })} /></Field>
+        <Field label={t('URL slug')} hint={t('Generated from the name if empty')}><Input value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} /></Field>
+        <Field label={t('Starting price (PKR)')} hint={t('Shown on the landing page')}><Input type="number" min={0} value={f.starting_price} onChange={(e) => setF({ ...f, starting_price: e.target.value })} /></Field>
+        <Field label={t('Description')} className="sm:col-span-2"><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
         <ImageField value={f.image_url} onChange={(image_url) => setF({ ...f, image_url })} folder="event-types" />
-        <Field label="Sort order"><Input type="number" value={f.sort_order} onChange={(e) => setF({ ...f, sort_order: e.target.value })} /></Field>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_active} onChange={(e) => setF({ ...f, is_active: e.target.checked })} className="accent-gold" />Visible to customers</label>
+        <Field label={t('Sort order')}><Input type="number" value={f.sort_order} onChange={(e) => setF({ ...f, sort_order: e.target.value })} /></Field>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_active} onChange={(e) => setF({ ...f, is_active: e.target.checked })} className="accent-gold" />{t('Visible to customers')}</label>
       </div>
     </Dialog>
   )

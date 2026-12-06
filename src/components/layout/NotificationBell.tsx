@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { ago, cn } from '@/lib/utils'
 import type { Notification } from '@/lib/types'
+import { t } from '@/lib/i18n'
 
 export function useNotifications() {
   const { user } = useAuth()
@@ -66,18 +67,18 @@ export function NotificationBell() {
 
   return (
     <DM.Root>
-      <DM.Trigger className="relative flex size-9 items-center justify-center rounded-lg text-ink-soft hover:bg-cream focus:outline-none" aria-label="Notifications">
+      <DM.Trigger className="relative flex size-9 items-center justify-center rounded-lg text-ink-soft hover:bg-cream focus:outline-none" aria-label={t('Notifications')}>
         <Bell className="size-[18px]" />
-        {unread > 0 && <span className="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold text-ink">{unread > 9 ? '9+' : unread}</span>}
+        {unread > 0 && <span className="absolute end-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold text-ink">{unread > 9 ? '9+' : unread}</span>}
       </DM.Trigger>
       <DM.Portal>
-        <DM.Content align="end" sideOffset={8} className="z-50 w-[340px] overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-lift)]">
+        <DM.Content align="end" sideOffset={8} className="z-50 w-[340px] overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--shadow-lift)]">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="text-sm font-semibold">Notifications</p>
-            {unread > 0 && <button onClick={markAll} className="flex items-center gap-1 text-xs text-gold-dark hover:underline"><CheckCheck className="size-3.5" />Mark all read</button>}
+            <p className="text-sm font-semibold">{t('Notifications')}</p>
+            {unread > 0 && <button onClick={markAll} className="flex items-center gap-1 text-xs text-gold-dark hover:underline"><CheckCheck className="size-3.5" />{t('Mark all read')}</button>}
           </div>
           <div className="max-h-[380px] overflow-y-auto scrollbar-thin">
-            {data.length === 0 && <p className="px-4 py-10 text-center text-sm text-muted">You're all caught up.</p>}
+            {data.length === 0 && <p className="px-4 py-10 text-center text-sm text-muted">{t('You\'re all caught up.')}</p>}
             {data.map((n) => (
               <DM.Item key={n.id} onSelect={() => open(n)} className={cn('flex cursor-pointer gap-3 border-b border-line/60 px-4 py-3 outline-none hover:bg-cream/60 focus:bg-cream/60', !n.is_read && 'bg-gold-light/15')}>
                 <span className={cn('mt-1.5 size-2 shrink-0 rounded-full', n.is_read ? 'bg-transparent' : 'bg-gold')} />

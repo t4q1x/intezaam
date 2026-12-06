@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Field, Input, Select, Textarea } from '@/components/ui/form'
 import { Badge, Card, DemoNotice, EmptyState, ListSkeleton, PageHeader, Tabs } from '@/components/ui/misc'
+import { t } from '@/lib/i18n'
 
 const SPECIALTIES = ['decoration', 'catering', 'furniture', 'lighting', 'flooring', 'additional']
 
@@ -39,21 +40,21 @@ export default function Vendors() {
     toast.success(`${v.business_name} ${status}`); refresh()
   }
   async function message(v: Vendor) {
-    if (!v.user_id) return toast.error('This vendor has no login yet. Ask them to sign up as a vendor with the same email.')
+    if (!v.user_id) return toast.error(t('This vendor has no login yet. Ask them to sign up as a vendor with the same email.'))
     try { const id = await rpc<string>('start_conversation', { p_other: v.user_id, p_subject: v.business_name }); navigate(`/messages?c=${id}`) } catch (err) { toast.error((err as Error).message) }
   }
 
   const vendors = (data?.vendors ?? []).filter((v) => tab === 'all' || v.status === tab)
   return (
     <div>
-      <PageHeader title="Vendors" subtitle="Contracted vendor partners, approvals and performance" action={<Button onClick={() => setEditing({ status: 'approved', city: 'Lahore', specialties: [] })}><Plus />Add vendor</Button>} />
+      <PageHeader title={t('Vendors')} subtitle={t('Contracted vendor partners, approvals and performance')} action={<Button onClick={() => setEditing({ status: 'approved', city: 'Lahore', specialties: [] })}><Plus />{t('Add vendor')}</Button>} />
       <Tabs className="mb-4 w-fit" value={tab} onChange={setTab} tabs={[
         { value: 'all', label: 'All', count: data?.vendors.length },
         { value: 'approved', label: 'Approved' },
         { value: 'pending', label: 'Pending approval', count: data?.vendors.filter((v) => v.status === 'pending').length },
         { value: 'suspended', label: 'Suspended' },
       ]} />
-      {isLoading ? <Card><ListSkeleton /></Card> : vendors.length === 0 ? <Card><EmptyState icon={<Store />} title="No vendors here" /></Card> : (
+      {isLoading ? <Card><ListSkeleton /></Card> : vendors.length === 0 ? <Card><EmptyState icon={<Store />} title={t('No vendors here')} /></Card> : (
         <div className="grid gap-4 md:grid-cols-2">
           {vendors.map((v) => {
             const as = data!.assignments.filter((a) => a.vendor_id === v.id)
@@ -67,27 +68,27 @@ export default function Vendors() {
               <Card key={v.id} className="p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{v.business_name}</p>{v.is_demo && <DemoNotice>Demo</DemoNotice>}</div>
+                    <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{v.business_name}</p>{v.is_demo && <DemoNotice>{t('Demo')}</DemoNotice>}</div>
                     <p className="text-xs text-muted">{v.city} · {v.email ?? 'no email'} · {v.phone ?? ''}</p>
                   </div>
-                  <Badge tone={v.status === 'approved' ? 'success' : v.status === 'pending' ? 'warning' : 'danger'}>{v.status}</Badge>
+                  <Badge tone={v.status === 'approved' ? 'success' : v.status === 'pending' ? 'warning' : 'danger'}>{t(v.status)}</Badge>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">{v.specialties.map((s) => <Badge key={s}>{s}</Badge>)}{!v.is_available && <Badge tone="warning">Unavailable</Badge>}{!v.user_id && <Badge tone="neutral">No login linked</Badge>}</div>
+                <div className="mt-3 flex flex-wrap gap-1.5">{v.specialties.map((s) => <Badge key={s}>{s}</Badge>)}{!v.is_available && <Badge tone="warning">{t('Unavailable')}</Badge>}{!v.user_id && <Badge tone="neutral">{t('No login linked')}</Badge>}</div>
                 <div className="mt-4 grid grid-cols-4 gap-2 rounded-lg bg-cream/60 p-3 text-center">
-                  <Stat label="Requests" value={as.length} />
-                  <Stat label="Quoted" value={as.filter((a) => ['quoted', 'selected', 'not_selected'].includes(a.status)).length} />
-                  <Stat label="Won" value={cs.length} />
-                  <Stat label="Rating" value={rating ? <span className="flex items-center justify-center gap-0.5">{rating.toFixed(1)}<Star className="size-3 fill-gold text-gold" /></span> : '—'} />
+                  <Stat label={t('Requests')} value={as.length} />
+                  <Stat label={t('Quoted')} value={as.filter((a) => ['quoted', 'selected', 'not_selected'].includes(a.status)).length} />
+                  <Stat label={t('Won')} value={cs.length} />
+                  <Stat label={t('Rating')} value={rating ? <span className="flex items-center justify-center gap-0.5">{rating.toFixed(1)}<Star className="size-3 fill-gold text-gold" /></span> : '—'} />
                 </div>
                 <div className="mt-3 flex justify-between text-xs text-muted">
-                  <span>Bookings {formatPKR(cs.reduce((s, c) => s + Number(c.gross_amount), 0))}</span>
-                  <span>Paid {formatPKR(paid)} · Owed {formatPKR(pendingPay)}</span>
+                  <span>{t('Bookings')} {formatPKR(cs.reduce((s, c) => s + Number(c.gross_amount), 0))}</span>
+                  <span>{t('Paid')} {formatPKR(paid)} · {t('Owed')} {formatPKR(pendingPay)}</span>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {v.status !== 'approved' && <Button size="sm" variant="success" onClick={() => setStatus(v, 'approved')}>Approve</Button>}
-                  {v.status === 'approved' && <Button size="sm" variant="outline" className="text-danger" onClick={() => setStatus(v, 'suspended')}>Suspend</Button>}
-                  <Button size="sm" variant="outline" onClick={() => setEditing(v)}><Pencil />Edit</Button>
-                  <Button size="sm" variant="ghost" onClick={() => message(v)}><MessageSquare />Message</Button>
+                  {v.status !== 'approved' && <Button size="sm" variant="success" onClick={() => setStatus(v, 'approved')}>{t('Approve')}</Button>}
+                  {v.status === 'approved' && <Button size="sm" variant="outline" className="text-danger" onClick={() => setStatus(v, 'suspended')}>{t('Suspend')}</Button>}
+                  <Button size="sm" variant="outline" onClick={() => setEditing(v)}><Pencil />{t('Edit')}</Button>
+                  <Button size="sm" variant="ghost" onClick={() => message(v)}><MessageSquare />{t('Message')}</Button>
                 </div>
               </Card>
             )
@@ -110,33 +111,33 @@ function VendorDialog({ vendor, onClose, onDone }: { vendor: Partial<Vendor>; on
   })
   const [busy, setBusy] = useState(false)
   async function save() {
-    if (f.business_name.trim().length < 2) return toast.error('Business name is required')
+    if (f.business_name.trim().length < 2) return toast.error(t('Business name is required'))
     setBusy(true)
     const payload = { ...f, business_name: f.business_name.trim(), email: f.email.trim() || null, phone: f.phone || null, description: f.description || null }
     const { error } = vendor.id ? await supabase.from('vendors').update(payload).eq('id', vendor.id) : await supabase.from('vendors').insert(payload)
     setBusy(false)
     if (error) return toast.error(error.message)
-    toast.success(vendor.id ? 'Vendor updated' : 'Vendor added'); onClose(); onDone()
+    toast.success(vendor.id ? t('Vendor updated') : t('Vendor added')); onClose(); onDone()
   }
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()} title={vendor.id ? 'Edit vendor' : 'Add vendor'} size="lg"
+    <Dialog open onOpenChange={(o) => !o && onClose()} title={vendor.id ? t('Edit vendor') : t('Add vendor')} size="lg"
       description={!vendor.id ? 'The vendor can then sign up as a vendor with this email to get their own login — it links automatically.' : undefined}
-      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save} loading={busy}>Save</Button></>}>
+      footer={<><Button variant="outline" onClick={onClose}>{t('Cancel')}</Button><Button onClick={save} loading={busy}>{t('Save')}</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Business name" className="sm:col-span-2"><Input value={f.business_name} onChange={(e) => setF({ ...f, business_name: e.target.value })} /></Field>
-        <Field label="Email"><Input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
-        <Field label="Phone"><Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
-        <Field label="City"><Select value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })}>{CITIES.map((c) => <option key={c}>{c}</option>)}</Select></Field>
-        <Field label="Status"><Select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as Vendor['status'] })}><option value="approved">Approved</option><option value="pending">Pending</option><option value="suspended">Suspended</option></Select></Field>
-        <Field label="Description" className="sm:col-span-2"><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
+        <Field label={t('Business name')} className="sm:col-span-2"><Input value={f.business_name} onChange={(e) => setF({ ...f, business_name: e.target.value })} /></Field>
+        <Field label={t('Email')}><Input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
+        <Field label={t('Phone')}><Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
+        <Field label={t('City')}><Select value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })}>{CITIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}</Select></Field>
+        <Field label={t('Status')}><Select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as Vendor['status'] })}><option value="approved">{t('Approved')}</option><option value="pending">{t('Pending')}</option><option value="suspended">{t('Suspended')}</option></Select></Field>
+        <Field label={t('Description')} className="sm:col-span-2"><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
         <div className="sm:col-span-2">
-          <p className="mb-2 text-[13px] font-medium text-ink-soft">Specialties</p>
+          <p className="mb-2 text-[13px] font-medium text-ink-soft">{t('Specialties')}</p>
           <div className="flex flex-wrap gap-2">{SPECIALTIES.map((s) => (
             <button key={s} type="button" onClick={() => setF({ ...f, specialties: f.specialties.includes(s) ? f.specialties.filter((x) => x !== s) : [...f.specialties, s] })}
-              className={`rounded-full border px-3 py-1 text-xs capitalize ${f.specialties.includes(s) ? 'border-gold bg-gold-light/40 text-gold-dark' : 'border-line text-ink-soft'}`}>{s}</button>
+              className={`rounded-full border px-3 py-1 text-xs capitalize ${f.specialties.includes(s) ? 'border-gold bg-gold-light/40 text-gold-dark' : 'border-line text-ink-soft'}`}>{t(s)}</button>
           ))}</div>
         </div>
-        <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={f.is_available} onChange={(e) => setF({ ...f, is_available: e.target.checked })} className="accent-gold" />Available for new bookings</label>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={f.is_available} onChange={(e) => setF({ ...f, is_available: e.target.checked })} className="accent-gold" />{t('Available for new bookings')}</label>
       </div>
     </Dialog>
   )

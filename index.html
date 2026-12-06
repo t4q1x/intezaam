@@ -10,6 +10,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
     <title>INTEZAAM · Every Event, Perfectly Arranged</title>
+    <script>
+      // apply saved theme and language before first paint (same storage key as src/lib/prefs.tsx)
+      try { var p = JSON.parse(localStorage.getItem('intezaam-prefs') || '{}'); var h = document.documentElement;
+        if (p.theme === 'dark') h.classList.add('dark'); if (p.lang === 'ur') { h.lang = 'ur'; h.dir = 'rtl' } } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
