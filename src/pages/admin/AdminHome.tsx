@@ -138,7 +138,7 @@ export default function AdminHome() {
                 </defs>
                 <CartesianGrid stroke="#eee6da" vertical={false} />
                 <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#7a8090' }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={(v) => compactPKR(Number(v))} tick={{ fontSize: 12, fill: '#7a8090' }} axisLine={false} tickLine={false} width={70} />
+                <YAxis tickFormatter={(v) => compactPKR(Number(v))} tick={{ fontSize: 12, fill: '#7a8090' }} axisLine={false} tickLine={false} width={84} />
                 <Tooltip formatter={(v) => formatPKR(Number(v))} contentStyle={{ borderRadius: 10, border: '1px solid #e7e0d5', fontSize: 13 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Area type="monotone" dataKey="gross" name="Gross booking value" stroke={INK} fill="url(#g1)" strokeWidth={2} />

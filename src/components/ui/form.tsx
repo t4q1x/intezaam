@@ -1,4 +1,4 @@
-import { forwardRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { cloneElement, forwardRef, isValidElement, useId, useState, type ReactElement, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -38,14 +38,18 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 Select.displayName = 'Select'
 
 export function Label({ children, className, htmlFor }: { children: ReactNode; className?: string; htmlFor?: string }) {
-  return <label htmlFor={htmlFor} className={cn('mb-1.5 block text-[13px] font-medium text-ink-soft', className)}>{children}</label>
+  return <label htmlFor={htmlFor} className={cn('mb-1 block text-[13px] font-medium text-ink-soft', className)}>{children}</label>
 }
 
 export function Field({ label, hint, error, children, className }: { label?: string; hint?: string; error?: string; children: ReactNode; className?: string }) {
+  const autoId = useId()
+  // link the label to a single child control so clicking the label focuses it and screen readers announce it
+  const child = isValidElement(children) ? (children as ReactElement<{ id?: string; 'aria-invalid'?: boolean }>) : null
+  const id = child?.props.id ?? autoId
   return (
     <div className={className}>
-      {label && <Label>{label}</Label>}
-      {children}
+      {label && <Label htmlFor={child ? id : undefined}>{label}</Label>}
+      {child ? cloneElement(child, { id, 'aria-invalid': error ? true : undefined }) : children}
       {error ? <p className="mt-1 text-xs text-danger">{error}</p> : hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
     </div>
   )

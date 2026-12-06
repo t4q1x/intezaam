@@ -19,12 +19,12 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle?: Re
         <p className="relative -mt-4 text-sm font-semibold tracking-[0.5em] text-ivory">INTEZAAM</p>
         <p className="relative mt-6 font-display text-2xl italic text-ivory/70">Every Event, Perfectly Arranged.</p>
       </div>
-      <div className="flex flex-col px-5 py-8 sm:px-10">
+      <div className="flex flex-col px-5 py-6 sm:px-10">
         <Logo />
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
-          <h1 className="font-display text-4xl font-semibold">{title}</h1>
-          {subtitle && <p className="mt-2 text-sm text-muted">{subtitle}</p>}
-          <div className="mt-8">{children}</div>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
+          <h1 className="font-display text-3xl font-semibold sm:text-[2.1rem]">{title}</h1>
+          {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
+          <div className="mt-6">{children}</div>
         </motion.div>
       </div>
     </div>
@@ -53,11 +53,11 @@ export function Login() {
 
   return (
     <AuthShell title="Welcome back" subtitle={<>New to INTEZAAM? <Link to="/register" className="font-medium text-gold-dark hover:underline">Create an account</Link></>}>
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} className="space-y-3.5">
         <Field label="Email"><Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Field label="Password"><PasswordInput required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         <div className="flex justify-end"><Link to="/forgot-password" className="text-sm text-gold-dark hover:underline">Forgot password?</Link></div>
-        <Button type="submit" className="w-full" size="lg" loading={busy}>Sign in</Button>
+        <Button type="submit" className="!mt-5 w-full" size="lg" loading={busy}>Sign in</Button>
       </form>
     </AuthShell>
   )
@@ -121,27 +121,31 @@ export function Register() {
 
   return (
     <AuthShell title="Create your account" subtitle={<>Already have an account? <Link to="/login" className="font-medium text-gold-dark hover:underline">Sign in</Link></>}>
-      <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-line bg-white p-1">
+      <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-line bg-white p-1">
         {([['customer', User, 'I’m planning an event'], ['vendor', Store, 'I’m a vendor']] as const).map(([v, Icon, label]) => (
-          <button key={v} type="button" onClick={() => setAs(v)} className={cn('flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium transition-colors', as === v ? 'bg-ink text-ivory' : 'text-ink-soft hover:bg-cream')}>
+          <button key={v} type="button" onClick={() => setAs(v)} className={cn('flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium transition-colors', as === v ? 'bg-ink text-ivory' : 'text-ink-soft hover:bg-cream')}>
             <Icon className="size-4" />{label}
           </button>
         ))}
       </div>
-      <form onSubmit={submit} className="space-y-4" noValidate>
-        {as === 'vendor' && <Field label="Business name" error={errors.business_name}><Input value={form.business_name} onChange={set('business_name')} /></Field>}
-        <Field label="Full name" error={errors.full_name}><Input value={form.full_name} onChange={set('full_name')} autoComplete="name" /></Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={submit} className="space-y-3.5" noValidate>
+        <div className={cn('grid gap-x-3 gap-y-3.5', as === 'vendor' && 'sm:grid-cols-2')}>
+          {as === 'vendor' && <Field label="Business name" error={errors.business_name}><Input value={form.business_name} onChange={set('business_name')} autoComplete="organization" /></Field>}
+          <Field label="Full name" error={errors.full_name}><Input value={form.full_name} onChange={set('full_name')} autoComplete="name" /></Field>
+        </div>
+        <div className="grid gap-x-3 gap-y-3.5 sm:grid-cols-2">
           <Field label="Phone" error={errors.phone}><Input value={form.phone} onChange={set('phone')} placeholder="0300 1234567" autoComplete="tel" /></Field>
           <Field label="City"><Select value={form.city} onChange={set('city')}>{CITIES.map((c) => <option key={c}>{c}</option>)}</Select></Field>
         </div>
         <Field label="Email" error={errors.email}><Input type="email" value={form.email} onChange={set('email')} autoComplete="email" /></Field>
+        <div className="grid gap-x-3 gap-y-3.5 sm:grid-cols-2">
         <Field label="Password" error={errors.password} hint="At least 8 characters"><PasswordInput value={form.password} onChange={set('password')} autoComplete="new-password" /></Field>
         <Field label="Confirm password" error={errors.confirm ?? (form.confirm && form.confirm !== form.password ? 'Passwords do not match' : undefined)}
           hint={form.confirm && form.confirm === form.password ? '✓ Passwords match' : undefined}>
           <PasswordInput value={form.confirm} onChange={set('confirm')} autoComplete="new-password" />
         </Field>
-        <Button type="submit" className="w-full" size="lg" loading={busy}>{as === 'vendor' ? 'Apply as vendor' : 'Create account'}</Button>
+        </div>
+        <Button type="submit" className="!mt-5 w-full" size="lg" loading={busy}>{as === 'vendor' ? 'Apply as vendor' : 'Create account'}</Button>
       </form>
     </AuthShell>
   )
@@ -164,9 +168,9 @@ export function ForgotPassword() {
       {sent ? (
         <div className="card p-6 text-sm text-ink-soft">If an account exists for <b>{email}</b>, a reset link is on its way. <Link to="/login" className="text-gold-dark hover:underline">Back to sign in</Link></div>
       ) : (
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="space-y-3.5">
           <Field label="Email"><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-          <Button type="submit" className="w-full" size="lg" loading={busy}>Send reset link</Button>
+          <Button type="submit" className="!mt-5 w-full" size="lg" loading={busy}>Send reset link</Button>
           <p className="text-center text-sm"><Link to="/login" className="text-gold-dark hover:underline">Back to sign in</Link></p>
         </form>
       )}
@@ -204,10 +208,10 @@ export function ResetPassword() {
       {!ready ? (
         <p className="text-sm text-muted">Open this page from the reset link in your email. <Link to="/forgot-password" className="text-gold-dark hover:underline">Request a new link</Link></p>
       ) : (
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="space-y-3.5">
           <Field label="New password"><PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></Field>
           <Field label="Confirm password"><PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" /></Field>
-          <Button type="submit" className="w-full" size="lg" loading={busy}>Update password</Button>
+          <Button type="submit" className="!mt-5 w-full" size="lg" loading={busy}>Update password</Button>
         </form>
       )}
     </AuthShell>
