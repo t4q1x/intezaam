@@ -6,15 +6,17 @@
   --font-urdu: 'Noto Nastaliq Urdu', serif;
 
   --color-ivory: #faf7f2;
-  --color-cream: #f3ede3;
-  --color-sand: #e8e0d3;
+  --color-cream: #f6efdd;
+  --color-sand: #ecdfbf;
   --color-line: #e7e0d5;
   --color-ink: #1c2333;
   --color-ink-soft: #4a5263;
   --color-muted: #7a8090;
-  --color-gold: #b08d57;
-  --color-gold-dark: #8f6f3e;
-  --color-gold-light: #e9dcc4;
+  /* luxury gold: gold for fills and icons, gold-dark for text (5:1 on ivory), gold-bright for metallic highlights */
+  --color-gold: #c49b3f;
+  --color-gold-dark: #86651a;
+  --color-gold-light: #f3e5c2;
+  --color-gold-bright: #e8cc7d;
   --color-success: #2f7d5b;
   --color-warning: #b7791f;
   --color-danger: #b4443a;
@@ -47,3 +49,14 @@
 
 @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
 @keyframes popIn { from { opacity: 0; transform: translate(-50%, -48%) scale(0.97) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
+
+/* metallic gold sheen for highlights */
+@utility bg-gold-sheen {
+  background-image: linear-gradient(135deg, var(--color-gold-bright) 0%, var(--color-gold) 48%, #a47a22 100%);
+}
+@utility text-gold-sheen {
+  background-image: linear-gradient(135deg, #a47a22 0%, var(--color-gold) 40%, var(--color-gold-bright) 60%, var(--color-gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

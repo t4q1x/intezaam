@@ -43,7 +43,7 @@ const keyFor = (d: string, g: Gran) => {
 }
 const labelFor = (k: string, g: Gran) => g === 'day' || g === 'week' ? format(parseISO(k), 'dd MMM') : g === 'month' ? format(parseISO(k + '-01'), 'MMM yy') : k
 
-const GOLD = '#b08d57', INK = '#1c2333', SAGE = '#7d9a8b'
+const GOLD = '#c49b3f', INK = '#1c2333', SAGE = '#7d9a8b'
 
 export default function AdminHome() {
   const { data, isLoading } = useAdminData()

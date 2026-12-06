@@ -84,7 +84,7 @@ export function DashboardLayout() {
               isActive ? 'bg-ink text-ivory' : 'text-ink-soft hover:bg-cream hover:text-ink')}>
             <item.icon className="size-[18px]" />
             <span className="flex-1">{item.label}</span>
-            {item.badge === 'messages' && unreadMsgs > 0 && <span className="rounded-full bg-gold px-1.5 text-[11px] font-semibold text-white">{unreadMsgs}</span>}
+            {item.badge === 'messages' && unreadMsgs > 0 && <span className="rounded-full bg-gold px-1.5 text-[11px] font-semibold text-ink">{unreadMsgs}</span>}
           </NavLink>
         ))}
       </nav>

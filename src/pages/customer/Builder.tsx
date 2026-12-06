@@ -273,7 +273,7 @@ export default function Builder() {
                   const count = c.slug === 'custom' ? custom.length : lines.filter((l) => catSlug.get(l.service.category_id) === c.slug).length
                   return (
                     <button key={c.slug} onClick={() => setTab(c.slug)} className={cn('relative shrink-0 px-3 pb-3 pt-1 text-sm transition-colors', tab === c.slug ? 'font-medium text-ink' : 'text-muted hover:text-ink')}>
-                      {c.name}{count > 0 && <span className="ml-1.5 rounded-full bg-gold px-1.5 text-[10px] font-semibold text-white">{count}</span>}
+                      {c.name}{count > 0 && <span className="ml-1.5 rounded-full bg-gold px-1.5 text-[10px] font-semibold text-ink">{count}</span>}
                       {tab === c.slug && <motion.span layoutId="builder-tab" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-gold" />}
                     </button>
                   )
@@ -350,7 +350,7 @@ function ServiceRow({ s, sel, onToggle, onQty }: { s: Service; sel?: Sel; onTogg
         <div className="flex items-start justify-between gap-2">
           <p className="text-sm font-medium leading-snug">{s.name}</p>
           <button disabled={!s.is_available} onClick={onToggle}
-            className={cn('flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors', selected ? 'border-gold bg-gold text-white' : 'border-line text-ink-soft hover:border-gold hover:text-gold')}
+            className={cn('flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors', selected ? 'border-gold bg-gold text-ink' : 'border-line text-ink-soft hover:border-gold hover:text-gold')}
             aria-label={selected ? 'Remove' : 'Add'}>{selected ? <Check className="size-4" /> : <Plus className="size-4" />}</button>
         </div>
         <p className="line-clamp-1 text-xs text-muted">{s.is_available ? s.description : 'Currently unavailable'}</p>

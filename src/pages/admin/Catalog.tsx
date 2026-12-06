@@ -129,7 +129,7 @@ function ServiceDialog({ service, onClose, onDone }: { service: Partial<Service>
         )}
         <ImageField value={f.image_url} onChange={(image_url) => setF({ ...f, image_url })} folder="services" />
         <Field label="Sort order"><Input type="number" value={f.sort_order} onChange={(e) => setF({ ...f, sort_order: e.target.value })} /></Field>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_available} onChange={(e) => setF({ ...f, is_available: e.target.checked })} className="accent-[#b08d57]" />Available to customers</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_available} onChange={(e) => setF({ ...f, is_available: e.target.checked })} className="accent-gold" />Available to customers</label>
       </div>
     </Dialog>
   )
@@ -216,7 +216,7 @@ function EventTypeDialog({ cat, onClose, onDone }: { cat: Partial<EventCategory>
         <Field label="Description" className="sm:col-span-2"><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
         <ImageField value={f.image_url} onChange={(image_url) => setF({ ...f, image_url })} folder="event-types" />
         <Field label="Sort order"><Input type="number" value={f.sort_order} onChange={(e) => setF({ ...f, sort_order: e.target.value })} /></Field>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_active} onChange={(e) => setF({ ...f, is_active: e.target.checked })} className="accent-[#b08d57]" />Visible to customers</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_active} onChange={(e) => setF({ ...f, is_active: e.target.checked })} className="accent-gold" />Visible to customers</label>
       </div>
     </Dialog>
   )

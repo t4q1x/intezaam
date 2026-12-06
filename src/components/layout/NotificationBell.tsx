@@ -68,7 +68,7 @@ export function NotificationBell() {
     <DM.Root>
       <DM.Trigger className="relative flex size-9 items-center justify-center rounded-lg text-ink-soft hover:bg-cream focus:outline-none" aria-label="Notifications">
         <Bell className="size-[18px]" />
-        {unread > 0 && <span className="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold text-white">{unread > 9 ? '9+' : unread}</span>}
+        {unread > 0 && <span className="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold text-ink">{unread > 9 ? '9+' : unread}</span>}
       </DM.Trigger>
       <DM.Portal>
         <DM.Content align="end" sideOffset={8} className="z-50 w-[340px] overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-lift)]">

@@ -208,7 +208,7 @@ function QuoteForm({ eventId, existing, defaults, onDone, onCancel }: { eventId:
           <div className="mt-1 flex justify-between text-xs text-muted"><span>INTEZAAM commission (10%)</span><span>{formatPKR(split(total).commission)}</span></div>
           <div className="flex justify-between text-xs text-muted"><span>Your share (90%)</span><span>{formatPKR(split(total).vendor)}</span></div>
         </div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_available} onChange={(e) => setF({ ...f, is_available: e.target.checked })} className="accent-[#b08d57]" />I’m available on the event date</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_available} onChange={(e) => setF({ ...f, is_available: e.target.checked })} className="accent-gold" />I’m available on the event date</label>
         <Field label="Setup / completion time"><Input value={f.completion_time} onChange={(e) => setF({ ...f, completion_time: e.target.value })} placeholder="e.g. Setup 4 hours before the event" /></Field>
         <Field label="Included"><Textarea value={f.included_services} onChange={(e) => setF({ ...f, included_services: e.target.value })} className="min-h-[60px]" /></Field>
         <Field label="Not included"><Textarea value={f.excluded_services} onChange={(e) => setF({ ...f, excluded_services: e.target.value })} className="min-h-[60px]" /></Field>

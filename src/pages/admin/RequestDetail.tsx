@@ -202,7 +202,7 @@ export default function RequestDetail() {
               <p className="mb-2 text-sm font-semibold">Conversations</p>
               {orderConvs.map((c) => (
                 <Link key={c.id} to={`/messages?c=${c.id}`} className="flex items-center justify-between rounded-lg px-2 py-2 text-sm hover:bg-cream">
-                  <span className="truncate">{c.subject}</span>{Number(c.unread) > 0 && <span className="rounded-full bg-gold px-1.5 text-[11px] text-white">{c.unread}</span>}
+                  <span className="truncate">{c.subject}</span>{Number(c.unread) > 0 && <span className="rounded-full bg-gold px-1.5 text-[11px] text-ink">{c.unread}</span>}
                 </Link>
               ))}
             </Card>

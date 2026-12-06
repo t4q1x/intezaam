@@ -58,7 +58,7 @@ export function Field({ label, hint, error, children, className }: { label?: str
 export function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode }) {
   return (
     <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-soft">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 rounded border-line accent-[#b08d57]" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 rounded border-line accent-gold" />
       {label}
     </label>
   )

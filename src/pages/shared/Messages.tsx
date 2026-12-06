@@ -49,7 +49,7 @@ export default function Messages() {
                 <button key={c.id} onClick={() => setParams({ c: c.id })} className={cn('block w-full border-b border-line/70 px-4 py-3 text-left hover:bg-cream/50', c.id === active && 'bg-cream')}>
                   <div className="flex items-center justify-between gap-2">
                     <p className={cn('truncate text-sm', Number(c.unread) > 0 ? 'font-semibold' : 'font-medium')}>{c.subject}</p>
-                    {Number(c.unread) > 0 && <span className="rounded-full bg-gold px-1.5 text-[11px] font-semibold text-white">{c.unread}</span>}
+                    {Number(c.unread) > 0 && <span className="rounded-full bg-gold px-1.5 text-[11px] font-semibold text-ink">{c.unread}</span>}
                   </div>
                   <p className="truncate text-xs text-muted">{otherNames(c, user?.id)}</p>
                   <p className="mt-0.5 truncate text-xs text-ink-soft">{c.last_body ?? 'No messages yet'}</p>

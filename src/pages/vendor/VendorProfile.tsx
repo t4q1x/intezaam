@@ -75,7 +75,7 @@ export default function VendorProfile() {
                     className={`rounded-full border px-3 py-1 text-xs capitalize ${f.specialties.includes(s) ? 'border-gold bg-gold-light/40 text-gold-dark' : 'border-line text-ink-soft'}`}>{s}</button>
                 ))}</div>
               </div>
-              <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={f.is_available} onChange={(e) => setF({ ...f, is_available: e.target.checked })} className="accent-[#b08d57]" />Accepting new bookings</label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={f.is_available} onChange={(e) => setF({ ...f, is_available: e.target.checked })} className="accent-gold" />Accepting new bookings</label>
               <div className="sm:col-span-2"><Button onClick={save} loading={busy}>Save changes</Button></div>
             </div>
           </Card>

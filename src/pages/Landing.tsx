@@ -43,14 +43,14 @@ export default function Landing() {
 
       {/* hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(176,141,87,0.14),transparent_60%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(196,155,63,0.14),transparent_60%)]" />
         <div className="pointer-events-none absolute left-1/2 top-24 size-[520px] -translate-x-1/2 rounded-full border border-gold/15" />
         <div className="pointer-events-none absolute left-1/2 top-36 size-[360px] -translate-x-1/2 rounded-full border border-gold/10" />
         <div className="relative mx-auto flex min-h-[92vh] max-w-4xl flex-col items-center justify-center px-5 pb-16 pt-28 text-center">
           <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
             className="mb-2 text-xs font-medium uppercase tracking-[0.35em] text-gold-dark">Pakistan's event marketplace</motion.p>
           <motion.h1 initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="urdu select-none bg-gradient-to-b from-ink to-ink-soft bg-clip-text text-[88px] font-bold text-transparent sm:text-[132px]" style={{ lineHeight: 1.9 }}>
+            className="urdu text-gold-sheen select-none text-[88px] font-bold sm:text-[132px]" style={{ lineHeight: 1.9 }}>
             انتظام
           </motion.h1>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4, duration: 0.7 }} className="-mt-4 flex items-center gap-4">
@@ -207,7 +207,7 @@ export default function Landing() {
       {/* CTA + footer */}
       <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
         <div className="relative overflow-hidden rounded-2xl bg-ink px-6 py-14 text-center text-ivory sm:px-12">
-          <p className="urdu text-5xl text-gold-light" style={{ lineHeight: 1.9 }}>آپ کی تقریب، ہمارا انتظام</p>
+          <p className="urdu text-gold-sheen text-5xl" style={{ lineHeight: 1.9 }}>آپ کی تقریب، ہمارا انتظام</p>
           <p className="mt-2 font-display text-2xl italic text-ivory/80">Your celebration, our arrangement.</p>
           <Button asChild size="lg" variant="gold" className="mt-8"><Link to={session ? homeFor(primaryRole) : '/register'}>Start planning <ArrowRight /></Link></Button>
         </div>

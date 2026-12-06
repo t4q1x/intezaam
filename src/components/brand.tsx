@@ -6,7 +6,7 @@ import { Badge } from './ui/misc'
 export function Logo({ className, light, to = '/' }: { className?: string; light?: boolean; to?: string }) {
   return (
     <Link to={to} className={cn('flex items-center gap-2.5', className)}>
-      <span className={cn('urdu text-2xl leading-none', light ? 'text-gold-light' : 'text-gold')} style={{ lineHeight: 1.4 }}>انتظام</span>
+      <span className={cn('urdu text-2xl leading-none', light ? 'text-gold-light' : 'text-gold-sheen')} style={{ lineHeight: 1.4 }}>انتظام</span>
       <span className={cn('text-[13px] font-semibold tracking-[0.28em]', light ? 'text-ivory' : 'text-ink')}>INTEZAAM</span>
     </Link>
   )

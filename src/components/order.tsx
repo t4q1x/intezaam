@@ -75,7 +75,7 @@ export function OrderTimeline({ status, event, role = 'customer' }: { status: Ev
         {/* track */}
         <div className="absolute left-9 right-9 top-5 h-1.5 rounded-full bg-line/70 sm:left-12 sm:right-12" />
         <div className="absolute left-9 right-9 top-5 h-1.5 sm:left-12 sm:right-12">
-          <motion.div className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-gold-dark via-gold to-[#d9b97c]"
+          <motion.div className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-gold-dark via-gold to-gold-bright"
             initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}>
             {!done && <motion.span className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/70 to-transparent"
               animate={{ x: ['-4rem', '40rem'] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'linear', repeatDelay: 0.6 }} />}
@@ -92,8 +92,8 @@ export function OrderTimeline({ status, event, role = 'customer' }: { status: Ev
                   initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.15 + i * 0.12, type: 'spring', stiffness: 380, damping: 22 }}
                   whileHover={{ y: -3 }} whileTap={{ scale: 0.92 }}
                   className={cn('relative flex size-10 items-center justify-center rounded-full border-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-gold/50 sm:size-12',
-                    state === 'done' && 'border-gold bg-gold text-white shadow-[0_6px_16px_-6px_rgba(176,141,87,0.8)]',
-                    state === 'current' && 'border-gold bg-white text-gold-dark shadow-[0_8px_22px_-8px_rgba(176,141,87,0.9)]',
+                    state === 'done' && 'border-gold bg-gold-sheen text-ink shadow-[0_6px_16px_-6px_rgba(196,155,63,0.8)]',
+                    state === 'current' && 'border-gold bg-white text-gold-dark shadow-[0_8px_22px_-8px_rgba(196,155,63,0.9)]',
                     state === 'upcoming' && 'border-line bg-white text-muted hover:border-gold/50 hover:text-gold-dark',
                     open === i && 'ring-4 ring-gold/20')}>
                   {state === 'current' && <span className="absolute inset-0 animate-ping rounded-full border-2 border-gold/50" />}

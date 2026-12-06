@@ -14,8 +14,8 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle?: Re
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink lg:flex lg:flex-col lg:items-center lg:justify-center">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(176,141,87,0.25),transparent_55%)]" />
-        <p className="urdu relative text-[110px] text-gold-light" style={{ lineHeight: 1.9 }}>انتظام</p>
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(196,155,63,0.25),transparent_55%)]" />
+        <p className="urdu text-gold-sheen relative text-[110px]" style={{ lineHeight: 1.9 }}>انتظام</p>
         <p className="relative -mt-4 text-sm font-semibold tracking-[0.5em] text-ivory">INTEZAAM</p>
         <p className="relative mt-6 font-display text-2xl italic text-ivory/70">Every Event, Perfectly Arranged.</p>
       </div>
