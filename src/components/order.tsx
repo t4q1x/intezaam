@@ -219,7 +219,11 @@ export function QuoteDetails({ q, compact }: { q: Quote; compact?: boolean }) {
         <div className="overflow-hidden rounded-lg border border-line">
           {q.quote_items.map((it) => (
             <div key={it.id} className="flex justify-between gap-3 border-b border-line/70 px-3 py-2 last:border-0">
-              <span>{it.description} <span className="text-muted">× {Number(it.quantity)}</span></span>
+              <span>{it.description} <span className="text-muted">× {Number(it.quantity)}</span>
+                {it.reference_price != null ? (() => { const d = ((Number(it.unit_price) - Number(it.reference_price)) / Number(it.reference_price || 1)) * 100
+                  return <span className={cn('ml-1.5 rounded px-1 text-[10px] font-semibold', d > 0.05 ? 'bg-warning/10 text-warning' : 'bg-success/10 text-success')} title={`INTEZAAM price ${formatPKR(it.reference_price)}`}>{d > 0.05 ? `+${d.toFixed(1)}%` : d < -0.05 ? `${d.toFixed(1)}%` : 'at price'}</span> })()
+                  : !it.event_item_id && !it.custom_requirement_id && <span className="ml-1.5 rounded bg-cream px-1 text-[10px] font-semibold text-ink-soft">extra</span>}
+              </span>
               <span className="font-medium">{formatPKR(it.line_total)}</span>
             </div>
           ))}

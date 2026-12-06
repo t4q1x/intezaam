@@ -6,7 +6,7 @@ import { ArrowLeft, Check, MessageSquare, Plus, Trash2, X } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { useOrder } from '@/lib/orders'
 import { rpc } from '@/lib/supabase'
-import { fmtDate, formatPKR, split, unitShort } from '@/lib/utils'
+import { cn, fmtDate, formatPKR, split, unitShort } from '@/lib/utils'
 import type { ConversationSummary, Quote } from '@/lib/types'
 import { CustomReqList, Info, QuoteDetails } from '@/components/order'
 import { Button } from '@/components/ui/button'
@@ -15,7 +15,9 @@ import { Field, Input, Textarea } from '@/components/ui/form'
 import { Badge, Card, CardHeader, EmptyState, PageLoader } from '@/components/ui/misc'
 import { assignmentLabel } from './VendorRequests'
 
-interface Line { description: string; quantity: string; unit_price: string }
+interface Line { description: string; quantity: string; unit_price: string; event_item_id?: string | null; custom_requirement_id?: string | null; ref?: number | null }
+const MARKUP = 0.1
+const capOf = (ref: number) => Math.round(ref * (1 + MARKUP) * 100) / 100
 
 export default function VendorRequestDetail() {
   const { id } = useParams()
@@ -112,8 +114,8 @@ export default function VendorRequestDetail() {
 
         <div className="space-y-6">
           {canQuote && (editing || !quote) && assignment!.status !== 'invited' ? (
-            <QuoteForm eventId={e.id} existing={quote} defaults={[...items.map((it) => ({ description: it.service_name, quantity: String(Number(it.quantity)), unit_price: '' })),
-              ...custom.filter((c) => c.status !== 'rejected').map((c) => ({ description: c.title, quantity: String(Number(c.quantity)), unit_price: '' }))]}
+            <QuoteForm eventId={e.id} existing={quote} defaults={[...items.map((it) => ({ description: it.service_name, quantity: String(Number(it.quantity)), unit_price: String(Number(it.unit_price)), event_item_id: it.id, ref: Number(it.unit_price) })),
+              ...custom.filter((c) => c.status !== 'rejected').map((c) => ({ description: c.title, quantity: String(Number(c.quantity)), unit_price: c.admin_unit_price != null ? String(Number(c.admin_unit_price)) : '', custom_requirement_id: c.id, ref: c.admin_unit_price != null ? Number(c.admin_unit_price) : null }))]}
               onDone={() => { setEditing(false); refresh() }} onCancel={quote ? () => setEditing(false) : undefined} />
           ) : quote ? (
             <Card>
@@ -153,7 +155,7 @@ function QuoteForm({ eventId, existing, defaults, onDone, onCancel }: { eventId:
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (existing) {
-      setLines((existing.quote_items ?? []).map((q) => ({ description: q.description, quantity: String(Number(q.quantity)), unit_price: String(Number(q.unit_price)) })))
+      setLines((existing.quote_items ?? []).map((q) => ({ description: q.description, quantity: String(Number(q.quantity)), unit_price: String(Number(q.unit_price)), event_item_id: q.event_item_id, custom_requirement_id: q.custom_requirement_id, ref: q.reference_price != null ? Number(q.reference_price) : (defaults.find((d) => (q.event_item_id && d.event_item_id === q.event_item_id) || (q.custom_requirement_id && d.custom_requirement_id === q.custom_requirement_id))?.ref ?? null) })))
       setF({ is_available: existing.is_available, completion_time: existing.completion_time ?? '', included_services: existing.included_services ?? '', excluded_services: existing.excluded_services ?? '', additional_requirements: existing.additional_requirements ?? '', notes: existing.notes ?? '' })
     } else setLines(defaults.length ? defaults : [{ description: '', quantity: '1', unit_price: '' }])
   }, [existing]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -164,19 +166,21 @@ function QuoteForm({ eventId, existing, defaults, onDone, onCancel }: { eventId:
     const clean = lines.filter((l) => l.description.trim())
     if (clean.length === 0) return toast.error('Add at least one line item')
     if (clean.some((l) => !(Number(l.quantity) > 0) || !(Number(l.unit_price) >= 0) || l.unit_price === '')) return toast.error('Every line needs a quantity and a price')
+    const over = clean.find((l) => l.ref != null && Number(l.unit_price) > capOf(l.ref))
+    if (over) return toast.error(`${over.description} can be quoted at most ${formatPKR(capOf(over.ref!))} per unit`)
     if (total <= 0) return toast.error('The quotation total must be greater than zero')
     setBusy(true)
     try {
       await rpc('vendor_submit_quote', {
         p_event: eventId,
-        p: { ...f, items: clean.map((l) => ({ description: l.description.trim(), quantity: Number(l.quantity), unit_price: Number(l.unit_price) })) },
+        p: { ...f, items: clean.map((l) => ({ description: l.description.trim(), quantity: Number(l.quantity), unit_price: Number(l.unit_price), event_item_id: l.event_item_id ?? null, custom_requirement_id: l.custom_requirement_id ?? null })) },
       })
       toast.success(existing ? 'Quotation revised' : 'Quotation sent to INTEZAAM'); onDone()
     } catch (err) { toast.error((err as Error).message) } finally { setBusy(false) }
   }
   return (
     <Card>
-      <CardHeader title={existing ? 'Revise quotation' : 'Send your quotation'} subtitle="Prices in PKR. INTEZAAM keeps a 10% commission on the final amount." />
+      <CardHeader title={existing ? 'Revise quotation' : 'Send your quotation'} subtitle="Prices in PKR. Requested items can be quoted up to 10% above the INTEZAAM price, or lower. INTEZAAM keeps a 10% commission." />
       <div className="space-y-4 p-5">
         <div className="space-y-2">
           {lines.map((l, i) => (
@@ -187,9 +191,14 @@ function QuoteForm({ eventId, existing, defaults, onDone, onCancel }: { eventId:
               </div>
               <div className="mt-2 grid grid-cols-[80px_1fr_auto] items-center gap-2">
                 <Input type="number" min={0} value={l.quantity} onChange={(e) => set(i, { quantity: e.target.value })} className="h-9" aria-label="Quantity" />
-                <Input type="number" min={0} value={l.unit_price} onChange={(e) => set(i, { unit_price: e.target.value })} placeholder="Unit price ₨" className="h-9" aria-label="Unit price" />
+                <Input type="number" min={0} max={l.ref != null ? capOf(l.ref) : undefined} value={l.unit_price} onChange={(e) => set(i, { unit_price: e.target.value })} placeholder="Unit price ₨" aria-label="Unit price"
+                  className={cn('h-9', l.ref != null && Number(l.unit_price) > capOf(l.ref) && 'border-danger focus:border-danger focus:ring-danger/20')} />
                 <span className="w-24 text-right text-sm font-medium">{formatPKR((Number(l.quantity) || 0) * (Number(l.unit_price) || 0))}</span>
               </div>
+              {l.ref != null ? (
+                <PriceMeter ref_={l.ref} value={Number(l.unit_price) || 0} />
+              ) : (l.event_item_id || l.custom_requirement_id) ? <p className="mt-1.5 text-[11px] text-muted">Custom item: INTEZAAM hasn’t priced it yet, so there’s no cap.</p>
+                : <p className="mt-1.5 text-[11px] text-muted">Extra line, not in the customer’s request. INTEZAAM will review it.</p>}
             </div>
           ))}
           <Button size="sm" variant="ghost" onClick={() => setLines([...lines, { description: '', quantity: '1', unit_price: '' }])}><Plus />Add line</Button>
@@ -211,5 +220,26 @@ function QuoteForm({ eventId, existing, defaults, onDone, onCancel }: { eventId:
         </div>
       </div>
     </Card>
+  )
+}
+
+/** Shows where a quoted price sits against the INTEZAAM price and the +10% red line. */
+function PriceMeter({ ref_, value }: { ref_: number; value: number }) {
+  const cap = capOf(ref_)
+  const over = value > cap
+  const diff = ref_ > 0 ? ((value - ref_) / ref_) * 100 : 0
+  const pos = Math.min(100, Math.max(0, (value / (cap * 1.05)) * 100))
+  return (
+    <div className="mt-2">
+      <div className="relative h-1.5 rounded-full bg-line/60">
+        <div className="absolute inset-y-0 left-0 rounded-full bg-success/40" style={{ width: `${(ref_ / (cap * 1.05)) * 100}%` }} />
+        <div className="absolute inset-y-[-3px] w-0.5 bg-danger" style={{ left: `${(cap / (cap * 1.05)) * 100}%` }} title="Red line: +10%" />
+        <div className={cn('absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow', over ? 'bg-danger' : 'bg-gold')} style={{ left: `${pos}%` }} />
+      </div>
+      <p className={cn('mt-1.5 flex justify-between text-[11px]', over ? 'text-danger' : 'text-muted')}>
+        <span>INTEZAAM price {formatPKR(ref_)} · max {formatPKR(cap)}</span>
+        <span className="font-medium">{value ? `${diff > 0 ? '+' : ''}${diff.toFixed(1)}%` : ''}{over ? ' · over the limit' : ''}</span>
+      </p>
+    </div>
   )
 }

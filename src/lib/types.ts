@@ -49,7 +49,10 @@ export interface Quote {
   excluded_services: string | null; additional_requirements: string | null; notes: string | null; version: number
   created_at: string; updated_at: string; quote_items?: QuoteItem[]; vendors?: { business_name: string } | null
 }
-export interface QuoteItem { id: string; quote_id: string; description: string; quantity: number; unit_price: number; line_total: number }
+export interface QuoteItem {
+  id: string; quote_id: string; description: string; quantity: number; unit_price: number; line_total: number
+  event_item_id: string | null; custom_requirement_id: string | null; reference_price: number | null
+}
 export interface Payment {
   id: string; event_id: string; amount: number; method: PaymentMethod; reference: string | null
   status: 'pending_verification' | 'verified' | 'rejected' | 'refunded'; proof_path: string | null; notes: string | null
