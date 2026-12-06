@@ -1,7 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
+// Public project defaults. These are not secrets: the publishable key is designed to ship in the
+// browser, and every table is protected by row-level security. Override them with VITE_ env vars.
+const DEFAULT_URL = 'https://omcvrmkytxxcujhikiex.supabase.co'
+const DEFAULT_KEY = 'sb_publishable_koZowDIXmZyIW8yKF1eFFQ_jbfS4Nrh'
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || DEFAULT_URL
+const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) || DEFAULT_KEY
 
 export const supabaseConfigured = Boolean(url && key)
 
