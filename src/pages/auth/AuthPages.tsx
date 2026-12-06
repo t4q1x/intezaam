@@ -8,7 +8,7 @@ import { supabase, errorMessage } from '@/lib/supabase'
 import { cn, CITIES } from '@/lib/utils'
 import { Logo } from '@/components/brand'
 import { Button } from '@/components/ui/button'
-import { Field, Input, Select } from '@/components/ui/form'
+import { Field, Input, PasswordInput, Select } from '@/components/ui/form'
 
 function AuthShell({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
   return (
@@ -55,7 +55,7 @@ export function Login() {
     <AuthShell title="Welcome back" subtitle={<>New to INTEZAAM? <Link to="/register" className="font-medium text-gold-dark hover:underline">Create an account</Link></>}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="Email"><Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-        <Field label="Password"><Input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+        <Field label="Password"><PasswordInput required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         <div className="flex justify-end"><Link to="/forgot-password" className="text-sm text-gold-dark hover:underline">Forgot password?</Link></div>
         <Button type="submit" className="w-full" size="lg" loading={busy}>Sign in</Button>
       </form>
@@ -68,14 +68,15 @@ const registerSchema = z.object({
   email: z.string().trim().email('Enter a valid email'),
   phone: z.string().trim().regex(/^[+0-9\s-]{10,16}$/, 'Enter a valid phone number, e.g. 0300 1234567'),
   password: z.string().min(8, 'At least 8 characters'),
+  confirm: z.string(),
   city: z.string().min(2),
   business_name: z.string().optional(),
-})
+}).refine((f) => f.password === f.confirm, { path: ['confirm'], message: 'Passwords do not match' })
 
 export function Register() {
   const [params] = useSearchParams()
   const [as, setAs] = useState<'customer' | 'vendor'>(params.get('as') === 'vendor' ? 'vendor' : 'customer')
-  const [form, setForm] = useState({ full_name: '', email: '', phone: '', password: '', city: 'Lahore', business_name: '' })
+  const [form, setForm] = useState({ full_name: '', email: '', phone: '', password: '', confirm: '', city: 'Lahore', business_name: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
@@ -135,7 +136,11 @@ export function Register() {
           <Field label="City"><Select value={form.city} onChange={set('city')}>{CITIES.map((c) => <option key={c}>{c}</option>)}</Select></Field>
         </div>
         <Field label="Email" error={errors.email}><Input type="email" value={form.email} onChange={set('email')} autoComplete="email" /></Field>
-        <Field label="Password" error={errors.password} hint="At least 8 characters"><Input type="password" value={form.password} onChange={set('password')} autoComplete="new-password" /></Field>
+        <Field label="Password" error={errors.password} hint="At least 8 characters"><PasswordInput value={form.password} onChange={set('password')} autoComplete="new-password" /></Field>
+        <Field label="Confirm password" error={errors.confirm ?? (form.confirm && form.confirm !== form.password ? 'Passwords do not match' : undefined)}
+          hint={form.confirm && form.confirm === form.password ? '✓ Passwords match' : undefined}>
+          <PasswordInput value={form.confirm} onChange={set('confirm')} autoComplete="new-password" />
+        </Field>
         <Button type="submit" className="w-full" size="lg" loading={busy}>{as === 'vendor' ? 'Apply as vendor' : 'Create account'}</Button>
       </form>
     </AuthShell>
@@ -200,8 +205,8 @@ export function ResetPassword() {
         <p className="text-sm text-muted">Open this page from the reset link in your email. <Link to="/forgot-password" className="text-gold-dark hover:underline">Request a new link</Link></p>
       ) : (
         <form onSubmit={submit} className="space-y-4">
-          <Field label="New password"><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></Field>
-          <Field label="Confirm password"><Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" /></Field>
+          <Field label="New password"><PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></Field>
+          <Field label="Confirm password"><PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" /></Field>
           <Button type="submit" className="w-full" size="lg" loading={busy}>Update password</Button>
         </form>
       )}

@@ -6,12 +6,11 @@ import { AlertCircle, BadgeCheck, Banknote, HandCoins, Landmark, Wallet } from '
 import { rpc, supabase } from '@/lib/supabase'
 import { fmtDate, fmtDateTime, formatPKR, methodLabel } from '@/lib/utils'
 import type { Commission, Payment, PaymentMethod, Payout } from '@/lib/types'
-import { paymentStatusBadge } from '@/components/order'
+import { ProofButton, paymentStatusBadge } from '@/components/order'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { Field, Input, Select, Textarea } from '@/components/ui/form'
 import { Badge, Card, DemoNotice, EmptyState, ListSkeleton, PageHeader, StatCard, Table, Tabs, Td, Th } from '@/components/ui/misc'
-import { ProofLink } from './RequestDetail'
 
 type Pay = Payment & { events: { id: string; order_code: string; title: string; final_amount: number | null } | null }
 type Comm = Commission & { events: { id: string; order_code: string; title: string; event_date: string; payment_status: string } | null }
@@ -73,7 +72,7 @@ export default function Finance() {
                   <Td><Link to={`/admin/requests/${p.event_id}`} className="font-medium text-gold-dark hover:underline">{p.events?.order_code}</Link><p className="max-w-[180px] truncate text-xs text-muted">{p.events?.title}</p></Td>
                   <Td className="text-right font-medium">{formatPKR(p.amount)}</Td>
                   <Td>{methodLabel[p.method]} {p.is_demo && <DemoNotice>Demo</DemoNotice>}</Td>
-                  <Td className="text-xs">{p.reference ?? '—'} {p.proof_path && <ProofLink path={p.proof_path} />}{p.notes && <p className="max-w-[200px] truncate text-muted">{p.notes}</p>}</Td>
+                  <Td className="text-xs">{p.reference ?? '—'}{p.proof_path && <div className="mt-1"><ProofButton path={p.proof_path} /></div>}{p.notes && <p className="max-w-[200px] truncate text-muted">{p.notes}</p>}</Td>
                   <Td className="whitespace-nowrap text-xs text-muted">{fmtDateTime(p.created_at)}</Td>
                   <Td>{paymentStatusBadge(p)}</Td>
                   <Td className="whitespace-nowrap text-right">

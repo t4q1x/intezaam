@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/auth'
 import { publicUrl, supabase, uploadFile } from '@/lib/supabase'
 import { CITIES } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Field, Input, Select } from '@/components/ui/form'
+import { Field, Input, PasswordInput, Select } from '@/components/ui/form'
 import { Card, CardHeader, PageHeader } from '@/components/ui/misc'
 
 export default function Profile() {
@@ -74,8 +74,8 @@ export default function Profile() {
         <Card>
           <CardHeader title="Change password" />
           <div className="grid gap-4 p-5 sm:grid-cols-2">
-            <Field label="New password"><Input type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></Field>
-            <Field label="Confirm new password"><Input type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} /></Field>
+            <Field label="New password"><PasswordInput autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></Field>
+            <Field label="Confirm new password"><PasswordInput autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} /></Field>
             <div><Button variant="outline" onClick={changePassword} loading={pwBusy}><KeyRound />Update password</Button></div>
           </div>
         </Card>

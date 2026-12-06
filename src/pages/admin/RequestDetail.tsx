@@ -10,7 +10,7 @@ import { cn, CITIES, fmtDate, fmtDateTime, formatPKR, methodLabel, split } from 
 import type { CustomRequirement, EventStatus } from '@/lib/types'
 import { useUnreadMessages } from '@/components/layout/DashboardLayout'
 import { PaymentBadge, StatusBadge } from '@/components/brand'
-import { CustomReqList, Info, ItemsTable, OrderTimeline, QuoteDetails, paymentStatusBadge } from '@/components/order'
+import { CustomReqList, Info, ItemsTable, OrderTimeline, ProofButton, QuoteDetails, paymentStatusBadge } from '@/components/order'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { Checkbox, Field, Input, Select, Textarea } from '@/components/ui/form'
@@ -139,7 +139,7 @@ export default function RequestDetail() {
                         <p className="text-xs text-muted">{fmtDateTime(p.paid_at)}{p.reference ? ` · Ref ${p.reference}` : ''}{p.notes ? ` · ${p.notes}` : ''}</p></div>
                       <div className="flex items-center gap-2">
                         {paymentStatusBadge(p)}
-                        {p.proof_path && <ProofLink path={p.proof_path} />}
+                        {p.proof_path && <ProofButton path={p.proof_path} />}
                         {p.status === 'pending_verification' && <>
                           <Button size="sm" variant="success" onClick={async () => { try { await rpc('admin_review_payment', { p_payment: p.id, p_action: 'verify' }); toast.success('Payment verified'); refresh() } catch (err) { toast.error((err as Error).message) } }}>Verify</Button>
                           <Button size="sm" variant="ghost" className="text-danger" onClick={async () => { try { await rpc('admin_review_payment', { p_payment: p.id, p_action: 'reject' }); toast.success('Payment rejected'); refresh() } catch (err) { toast.error((err as Error).message) } }}>Reject</Button>
@@ -225,12 +225,6 @@ export default function RequestDetail() {
   )
 }
 
-export function ProofLink({ path }: { path: string }) {
-  return <button className="text-xs text-gold-dark hover:underline" onClick={async () => {
-    const { data } = await supabase.storage.from('documents').createSignedUrl(path, 600)
-    if (data?.signedUrl) window.open(data.signedUrl, '_blank')
-  }}>Proof</button>
-}
 
 function AssignDialog({ open, onOpenChange, eventId, vendors, assigned, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; eventId: string; vendors: { id: string; business_name: string; specialties: string[]; is_available: boolean; user_id: string | null }[]; assigned: string[]; onDone: () => void }) {
   const [picked, setPicked] = useState<string[]>([])

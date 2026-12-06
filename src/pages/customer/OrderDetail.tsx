@@ -11,7 +11,7 @@ import { fmtDate, fmtDateTime, formatPKR, methodLabel } from '@/lib/utils'
 import type { PaymentMethod } from '@/lib/types'
 import { useUnreadMessages } from '@/components/layout/DashboardLayout'
 import { PaymentBadge, StatusBadge } from '@/components/brand'
-import { CustomReqList, Info, InvoiceDialog, ItemsTable, OrderTimeline, QuoteDetails, paymentStatusBadge } from '@/components/order'
+import { CustomReqList, Info, InvoiceDialog, ItemsTable, OrderTimeline, ProofButton, QuoteDetails, paymentStatusBadge } from '@/components/order'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog, Dialog } from '@/components/ui/dialog'
 import { Field, Input, Select, Textarea } from '@/components/ui/form'
@@ -113,7 +113,7 @@ export default function OrderDetail() {
                   {payments.map((p) => (
                     <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
                       <div><p className="font-medium">{formatPKR(p.amount)} · {methodLabel[p.method]}</p><p className="text-xs text-muted">{fmtDateTime(p.paid_at)}{p.reference ? ` · Ref ${p.reference}` : ''}</p></div>
-                      {paymentStatusBadge(p)}
+                      <div className="flex items-center gap-2">{p.proof_path && <ProofButton path={p.proof_path} />}{paymentStatusBadge(p)}</div>
                     </div>
                   ))}
                 </div>

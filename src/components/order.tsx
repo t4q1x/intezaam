@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, ChevronLeft, ChevronRight, FileText, Handshake, ImageIcon, PartyPopper, Printer, Send, Users, XCircle, type LucideIcon } from 'lucide-react'
-import { signedUrl } from '@/lib/supabase'
+import { Check, ChevronLeft, ChevronRight, ExternalLink, FileText, Handshake, ImageIcon, PartyPopper, Paperclip, Printer, Send, Users, XCircle, type LucideIcon } from 'lucide-react'
+import { signedUrl, supabase } from '@/lib/supabase'
 import { cn, fmtDate, fmtDateTime, formatPKR, methodLabel, unitShort } from '@/lib/utils'
 import type { CustomRequirement, EventItem, EventRow, EventStatus, Payment, Quote } from '@/lib/types'
 import { Badge, Td, Th, Table } from './ui/misc'
@@ -131,6 +131,32 @@ export function OrderTimeline({ status, event, role = 'customer' }: { status: Ev
         </motion.div>
       </AnimatePresence>
     </div>
+  )
+}
+
+/** Button that opens a payment proof (private 'documents' bucket) in a viewer using a short-lived signed URL. */
+export function ProofButton({ path }: { path: string }) {
+  const [open, setOpen] = useState(false)
+  const [url, setUrl] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  const isPdf = path.toLowerCase().endsWith('.pdf')
+  async function show() {
+    setOpen(true); setFailed(false)
+    const { data, error } = await supabase.storage.from('documents').createSignedUrl(path, 600)
+    if (error || !data) { setFailed(true); return }
+    setUrl(data.signedUrl)
+  }
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={show}><Paperclip />View proof</Button>
+      <Dialog open={open} onOpenChange={setOpen} title="Payment proof" size="lg"
+        footer={url ? <Button asChild variant="outline"><a href={url} target="_blank" rel="noreferrer"><ExternalLink />Open in new tab</a></Button> : undefined}>
+        {failed ? <p className="text-sm text-danger">This proof couldn’t be loaded. You may not have access to it, or it was removed.</p>
+          : !url ? <div className="h-64 animate-pulse rounded-lg bg-sand/60" />
+          : isPdf ? <iframe src={url} title="Payment proof" className="h-[70vh] w-full rounded-lg border border-line" />
+          : <img src={url} alt="Payment proof" className="mx-auto max-h-[70vh] rounded-lg object-contain" />}
+      </Dialog>
+    </>
   )
 }
 
