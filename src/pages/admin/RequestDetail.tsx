@@ -83,9 +83,9 @@ export default function RequestDetail() {
         </div>
       </div>
 
-      <Card className="p-5"><OrderTimeline status={e.status} />{e.cancel_reason && <p className="mt-3 text-sm text-danger">Reason: {e.cancel_reason}</p>}</Card>
+      <Card className="p-5"><OrderTimeline status={e.status} event={e} role="admin" />{e.cancel_reason && <p className="mt-3 text-sm text-danger">Reason: {e.cancel_reason}</p>}</Card>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           {/* quotations */}
           <Card>

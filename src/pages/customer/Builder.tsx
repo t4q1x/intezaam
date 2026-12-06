@@ -230,7 +230,7 @@ export default function Builder() {
       <PageHeader title="Plan your event" subtitle="Choose your services and quantities — your estimate updates instantly."
         action={<Button variant="outline" onClick={() => navigate('/app/assistant')}><Wand2 />Ask the AI planner</Button>} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           {/* details */}
           <Card className="p-5" >
@@ -378,7 +378,7 @@ function CustomItems({ custom, setCustom, errors }: { custom: Custom[]; setCusto
       <p className="text-sm text-muted">Need something that isn’t listed? Describe it and our team will review and price it.</p>
       {custom.map((c, i) => (
         <div key={c.key} className="rounded-xl border border-line p-4">
-          <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px]">
             <Field label="Item" error={errors[`custom_${i}`]}><Input value={c.title} onChange={(e) => update(i, { title: e.target.value })} placeholder="e.g. Customised flower arrangement" maxLength={140} /></Field>
             <Field label="Quantity"><Input type="number" min={1} value={c.quantity} onChange={(e) => update(i, { quantity: Math.max(1, Number(e.target.value) || 1) })} /></Field>
           </div>

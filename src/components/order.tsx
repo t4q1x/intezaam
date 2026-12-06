@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Check, ImageIcon, Printer } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Check, ChevronLeft, ChevronRight, FileText, Handshake, ImageIcon, PartyPopper, Printer, Send, Users, XCircle, type LucideIcon } from 'lucide-react'
 import { signedUrl } from '@/lib/supabase'
 import { cn, fmtDate, fmtDateTime, formatPKR, methodLabel, unitShort } from '@/lib/utils'
 import type { CustomRequirement, EventItem, EventRow, EventStatus, Payment, Quote } from '@/lib/types'
@@ -8,31 +9,127 @@ import { Dialog } from './ui/dialog'
 import { Button } from './ui/button'
 import { Logo } from './brand'
 
-const FLOW: { key: EventStatus[]; label: string }[] = [
-  { key: ['submitted', 'under_review'], label: 'Submitted' },
-  { key: ['awaiting_quotes'], label: 'Sent to vendors' },
-  { key: ['quotation_received', 'awaiting_customer_approval'], label: 'Quotation' },
-  { key: ['confirmed', 'in_progress'], label: 'Confirmed' },
-  { key: ['completed'], label: 'Completed' },
+type Who = 'you' | 'team' | 'vendors'
+const FLOW: { key: EventStatus[]; label: string; urdu: string; icon: LucideIcon; who: Record<'customer' | 'admin', string>; detail: Record<'customer' | 'admin', string>; stamp?: keyof EventRow; actor: Who }[] = [
+  {
+    key: ['submitted', 'under_review'], label: 'Submitted', urdu: 'درخواست', icon: Send, actor: 'you', stamp: 'submitted_at',
+    who: { customer: 'You', admin: 'Customer' },
+    detail: { customer: 'Your request and estimate are with the INTEZAAM team, who check the details and any custom items.', admin: 'Review the details, price custom items, then send the request to vendors.' },
+  },
+  {
+    key: ['awaiting_quotes'], label: 'Sent to vendors', urdu: 'وینڈرز', icon: Users, actor: 'team',
+    who: { customer: 'INTEZAAM team', admin: 'You' },
+    detail: { customer: 'Trusted vendors are checking their availability and preparing quotations for your date.', admin: 'Vendors have the request. Their quotations appear below as they arrive.' },
+  },
+  {
+    key: ['quotation_received', 'awaiting_customer_approval'], label: 'Quotation', urdu: 'کوٹیشن', icon: FileText, actor: 'vendors',
+    who: { customer: 'Vendors & team', admin: 'Vendors & you' },
+    detail: { customer: 'Quotations are compared and the best one is sent to you. Approve it to lock your booking.', admin: 'Compare the quotations and select one. The customer then approves the final amount.' },
+  },
+  {
+    key: ['confirmed', 'in_progress'], label: 'Confirmed', urdu: 'تصدیق', icon: Handshake, actor: 'you', stamp: 'confirmed_at',
+    who: { customer: 'You', admin: 'Customer' },
+    detail: { customer: 'Your booking is locked in. Record payments here; they count once the team verifies them.', admin: 'Booking confirmed. Verify payments as they come in; the vendor payout unlocks when it is paid in full.' },
+  },
+  {
+    key: ['completed'], label: 'Completed', urdu: 'مکمل', icon: PartyPopper, actor: 'team', stamp: 'completed_at',
+    who: { customer: 'Celebrate!', admin: 'Done' },
+    detail: { customer: 'Mubarak ho! Your event is complete. Leave a review to help other families choose.', admin: 'Event delivered. Finance shows the 10% commission and the 90% vendor share.' },
+  },
 ]
 
-export function OrderTimeline({ status }: { status: EventStatus }) {
-  if (status === 'cancelled' || status === 'rejected' || status === 'draft') return null
+/** Interactive order journey: animated progress, pulsing current stage and a detail panel for any stage. */
+export function OrderTimeline({ status, event, role = 'customer' }: { status: EventStatus; event?: EventRow; role?: 'customer' | 'admin' }) {
   const idx = FLOW.findIndex((f) => f.key.includes(status))
+  const [open, setOpen] = useState<number>(Math.max(idx, 0))
+  useEffect(() => { setOpen(Math.max(idx, 0)) }, [idx])
+  if (status === 'draft') return null
+  if (status === 'cancelled' || status === 'rejected') {
+    return (
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 items-center justify-center rounded-full bg-danger/10 text-danger"><XCircle className="size-5" /></span>
+        <div><p className="font-medium text-danger">{status === 'cancelled' ? 'This order was cancelled' : 'This request was declined'}</p>
+          <p className="text-xs text-muted">The journey stopped here. You can start a new request any time.</p></div>
+      </div>
+    )
+  }
+  const done = status === 'completed'
+  const pct = done ? 100 : (idx / (FLOW.length - 1)) * 100
+  const sel = FLOW[open]
+  const selState = done || open < idx ? 'done' : open === idx ? 'current' : 'upcoming'
+  const stamp = sel.stamp && event ? (event[sel.stamp] as string | null) : null
+
   return (
-    <div className="flex items-center">
-      {FLOW.map((f, i) => (
-        <div key={f.label} className="flex flex-1 items-center last:flex-none">
-          <div className="flex flex-col items-center gap-1.5">
-            <span className={cn('flex size-7 items-center justify-center rounded-full border-2 text-xs font-semibold',
-              i < idx || status === 'completed' ? 'border-gold bg-gold text-white' : i === idx ? 'border-gold bg-white text-gold-dark' : 'border-line bg-white text-muted')}>
-              {i < idx || status === 'completed' ? <Check className="size-3.5" /> : i + 1}
-            </span>
-            <span className={cn('hidden whitespace-nowrap text-[11px] sm:block', i <= idx ? 'text-ink' : 'text-muted')}>{f.label}</span>
-          </div>
-          {i < FLOW.length - 1 && <div className={cn('mx-1 mb-0 h-0.5 flex-1 sm:mb-5', i < idx ? 'bg-gold' : 'bg-line')} />}
+    <div>
+      <div className="mb-5 flex items-end justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-gold-dark">Your event journey</p>
+          <p className="mt-0.5 font-display text-xl font-semibold text-ink">{done ? 'All done — Mubarak!' : `Step ${idx + 1} of ${FLOW.length} · ${FLOW[idx]?.label}`}</p>
         </div>
-      ))}
+        <motion.span key={pct} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-full bg-gold-light/50 px-3 py-1 text-sm font-semibold text-gold-dark">
+          {Math.round(pct)}%
+        </motion.span>
+      </div>
+
+      <div className="relative px-4 sm:px-6">
+        {/* track */}
+        <div className="absolute left-9 right-9 top-5 h-1.5 rounded-full bg-line/70 sm:left-12 sm:right-12" />
+        <div className="absolute left-9 right-9 top-5 h-1.5 sm:left-12 sm:right-12">
+          <motion.div className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-gold-dark via-gold to-[#d9b97c]"
+            initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}>
+            {!done && <motion.span className="absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/70 to-transparent"
+              animate={{ x: ['-4rem', '40rem'] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'linear', repeatDelay: 0.6 }} />}
+          </motion.div>
+        </div>
+
+        <ol className="relative flex justify-between">
+          {FLOW.map((f, i) => {
+            const state = done || i < idx ? 'done' : i === idx ? 'current' : 'upcoming'
+            const Icon = state === 'done' ? Check : f.icon
+            return (
+              <li key={f.label} className="flex w-10 flex-col items-center sm:w-12">
+                <motion.button type="button" onClick={() => setOpen(i)} aria-pressed={open === i} aria-label={`${f.label}: ${state}`}
+                  initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.15 + i * 0.12, type: 'spring', stiffness: 380, damping: 22 }}
+                  whileHover={{ y: -3 }} whileTap={{ scale: 0.92 }}
+                  className={cn('relative flex size-10 items-center justify-center rounded-full border-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-gold/50 sm:size-12',
+                    state === 'done' && 'border-gold bg-gold text-white shadow-[0_6px_16px_-6px_rgba(176,141,87,0.8)]',
+                    state === 'current' && 'border-gold bg-white text-gold-dark shadow-[0_8px_22px_-8px_rgba(176,141,87,0.9)]',
+                    state === 'upcoming' && 'border-line bg-white text-muted hover:border-gold/50 hover:text-gold-dark',
+                    open === i && 'ring-4 ring-gold/20')}>
+                  {state === 'current' && <span className="absolute inset-0 animate-ping rounded-full border-2 border-gold/50" />}
+                  <Icon className="size-4 sm:size-5" />
+                </motion.button>
+                <span className={cn('mt-2 hidden whitespace-nowrap text-[12px] font-medium sm:block', state === 'upcoming' ? 'text-muted' : 'text-ink', open === i && 'text-gold-dark')}>{f.label}</span>
+                <span className={cn('urdu hidden text-[13px] leading-[2] sm:block', state === 'upcoming' ? 'text-muted/60' : 'text-gold/80')}>{f.urdu}</span>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+
+      <AnimatePresence mode="wait">
+        <motion.div key={open} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}
+          className={cn('mt-5 flex gap-4 rounded-xl border p-4',
+            selState === 'current' ? 'border-gold/40 bg-gold-light/20' : selState === 'done' ? 'border-line bg-cream/50' : 'border-dashed border-line bg-white')}>
+          <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg',
+            selState === 'upcoming' ? 'bg-cream text-muted' : 'bg-ink text-gold')}><sel.icon className="size-5" /></span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-medium text-ink">{sel.label}</p>
+              <Badge tone={selState === 'done' ? 'success' : selState === 'current' ? 'gold' : 'neutral'}>
+                {selState === 'done' ? 'Done' : selState === 'current' ? 'In progress' : 'Up next'}
+              </Badge>
+              <span className="text-xs text-muted">· {sel.who[role]}</span>
+            </div>
+            <p className="mt-1 text-sm text-ink-soft">{sel.detail[role]}</p>
+            {stamp && selState === 'done' && <p className="mt-1.5 text-xs text-muted">{fmtDateTime(stamp)}</p>}
+          </div>
+          <div className="hidden flex-col justify-center gap-1 sm:flex">
+            <button type="button" aria-label="Previous stage" disabled={open === 0} onClick={() => setOpen(open - 1)} className="rounded-md p-1 text-muted hover:bg-cream hover:text-ink disabled:opacity-30"><ChevronLeft className="size-4" /></button>
+            <button type="button" aria-label="Next stage" disabled={open === FLOW.length - 1} onClick={() => setOpen(open + 1)} className="rounded-md p-1 text-muted hover:bg-cream hover:text-ink disabled:opacity-30"><ChevronRight className="size-4" /></button>
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   )
 }

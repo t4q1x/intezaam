@@ -59,7 +59,7 @@ export default function VendorProfile() {
   return (
     <div>
       <PageHeader title="Business profile" subtitle={<>Status: <Badge tone={vendor.status === 'approved' ? 'success' : vendor.status === 'pending' ? 'warning' : 'danger'}>{vendor.status}</Badge></>} />
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           <Card>
             <CardHeader title="Business details" />

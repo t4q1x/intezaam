@@ -48,7 +48,7 @@ export default function CustomerHome() {
         <StatCard label="Previous orders" value={previous.length} icon={<History />} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Card>
           <CardHeader title="Your events" action={<Button asChild variant="link" size="sm"><Link to="/app/orders">View all</Link></Button>} />
           {isLoading ? <ListSkeleton rows={3} /> : events.length === 0 ? (

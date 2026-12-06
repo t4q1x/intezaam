@@ -67,7 +67,7 @@ export default function OrderDetail() {
         </div>
       </div>
 
-      <Card className="p-5"><OrderTimeline status={e.status} />
+      <Card className="p-5"><OrderTimeline status={e.status} event={e} />
         {e.status === 'cancelled' && <p className="text-sm text-danger">This order was cancelled{e.cancel_reason ? `: ${e.cancel_reason}` : '.'}</p>}
         {e.status === 'rejected' && <p className="text-sm text-danger">This request could not be accepted{e.cancel_reason ? `: ${e.cancel_reason}` : '.'}</p>}
       </Card>
@@ -76,7 +76,7 @@ export default function OrderDetail() {
       {selected && e.status === 'awaiting_customer_approval' && (
         <Card className="border-gold/50 ring-4 ring-gold-light/40">
           <CardHeader title="Your quotation is ready" subtitle={`From ${selected.vendors?.business_name ?? 'our vendor'} · please review and approve`} />
-          <div className="grid gap-6 p-5 md:grid-cols-[1fr_260px]">
+          <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_260px]">
             <QuoteDetails q={selected} />
             <div className="space-y-3 rounded-xl bg-cream/60 p-4">
               <div className="flex justify-between text-sm text-muted"><span>Your estimate</span><span>{formatPKR(e.estimated_total)}</span></div>
@@ -89,7 +89,7 @@ export default function OrderDetail() {
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           <Card>
             <CardHeader title="Requested services" subtitle="Estimated from catalog prices at the time of your request" />
