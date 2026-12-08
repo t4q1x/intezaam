@@ -224,7 +224,7 @@ export default function Landing() {
           </div>
           <div className="space-y-2 text-sm text-ink-soft">
             <p className="font-semibold text-ink">{t('Contact')}</p>
-            <p className="flex items-center gap-2"><Phone className="size-4 text-gold" /> +92 300 0000000</p>
+            <p className="flex items-center gap-2"><Phone className="size-4 text-gold" /> +92 335 0602602</p>
             <p className="flex items-center gap-2"><Mail className="size-4 text-gold" /> {t('hello@intezaam.pk')}</p>
             <p className="flex items-center gap-2"><MapPin className="size-4 text-gold" /> {t('Lahore, Pakistan')}</p>
           </div>
